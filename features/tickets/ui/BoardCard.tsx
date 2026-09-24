@@ -8,16 +8,23 @@ import type { TicketMinimal } from '../types';
 export function BoardCard({
   ticket,
   projectKey,
+  isDragging,
   onClick,
+  onDragStart,
 }: {
   ticket: TicketMinimal;
   projectKey: string;
+  isDragging?: boolean;
   onClick: () => void;
+  onDragStart: () => void;
 }) {
   return (
     <div
+      draggable
+      onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; onDragStart(); }}
       onClick={onClick}
-      className="bg-white rounded-lg border border-[#DFE1E6] p-3 cursor-pointer hover:shadow-sm transition-shadow"
+      className="bg-white rounded-lg border border-[#DFE1E6] p-3 cursor-grab active:cursor-grabbing hover:shadow-sm transition-shadow select-none"
+      style={{ opacity: isDragging ? 0.4 : 1 }}
     >
       {ticket.labels.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-2">
