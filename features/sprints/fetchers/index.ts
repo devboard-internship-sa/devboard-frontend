@@ -7,3 +7,11 @@ export async function listSprints(projectId: string): Promise<PaginatedSprints> 
   });
   return res.data;
 }
+
+export async function startSprint(sprintId: string): Promise<void> {
+  await api.post(`/sprints/${sprintId}/start/`);
+}
+
+export async function completeSprint(sprintId: string): Promise<void> {
+  await api.post(`/sprints/${sprintId}/complete/`);
+}

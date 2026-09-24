@@ -35,9 +35,10 @@ function Field({ label, required, error, children }: {
   );
 }
 
-export function TicketFormModal({ projectId, ticket, onClose }: {
+export function TicketFormModal({ projectId, ticket, initial, onClose }: {
   projectId: string;
   ticket?: Ticket;
+  initial?: { status?: TicketStatus; sprint_id?: string };
   onClose: () => void;
 }) {
   const isEdit = !!ticket;
@@ -45,11 +46,11 @@ export function TicketFormModal({ projectId, ticket, onClose }: {
   const [title, setTitle]             = useState(ticket?.title ?? '');
   const [description, setDescription] = useState(ticket?.description ?? '');
   const [type, setType]               = useState<TicketType>(ticket?.type ?? 'task');
-  const [status, setStatus]           = useState<TicketStatus>(ticket?.status ?? 'to_do');
+  const [status, setStatus]           = useState<TicketStatus>(ticket?.status ?? initial?.status ?? 'to_do');
   const [priority, setPriority]       = useState<TicketPriority>(ticket?.priority ?? 'medium');
   const [points, setPoints]           = useState<string>(ticket?.story_points?.toString() ?? '');
   const [assigneeId, setAssigneeId]   = useState<string>(ticket?.assignee?.id ?? '');
-  const [sprintId, setSprintId]       = useState<string>(ticket?.sprint?.id ?? '');
+  const [sprintId, setSprintId]       = useState<string>(ticket?.sprint?.id ?? initial?.sprint_id ?? '');
   const [labelIds, setLabelIds]       = useState<string[]>(ticket?.labels.map(l => l.id) ?? []);
   const [titleErr, setTitleErr]       = useState('');
 

@@ -10,6 +10,8 @@ const KEYS = {
   list:     (pid: string) => ['tickets', 'project', pid] as const,
   detail:   (id: string)  => ['tickets', id] as const,
   children: (id: string)  => ['tickets', id, 'children'] as const,
+  board:    (pid: string) => ['tickets', 'board', pid] as const,
+  backlog:  (pid: string) => ['tickets', 'backlog', pid] as const,
 };
 
 export function useTickets(projectId: string, filters?: TicketFilters) {
@@ -47,6 +49,8 @@ export function useCreateTicket(projectId: string) {
     mutationFn: (data: CreateTicketPayload) => fetchers.createTicket(projectId, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEYS.list(projectId) });
+      qc.invalidateQueries({ queryKey: KEYS.board(projectId) });
+      qc.invalidateQueries({ queryKey: KEYS.backlog(projectId) });
       toast.success('Ticket created.');
     },
     onError: () => toast.error('Could not create ticket.'),
@@ -61,6 +65,8 @@ export function useUpdateTicket(projectId: string) {
     onSuccess: (_, { ticketId }) => {
       qc.invalidateQueries({ queryKey: KEYS.list(projectId) });
       qc.invalidateQueries({ queryKey: KEYS.detail(ticketId) });
+      qc.invalidateQueries({ queryKey: KEYS.board(projectId) });
+      qc.invalidateQueries({ queryKey: KEYS.backlog(projectId) });
       toast.success('Ticket updated.');
     },
     onError: () => toast.error('Could not update ticket.'),
@@ -73,9 +79,27 @@ export function useDeleteTicket(projectId: string) {
     mutationFn: (ticketId: string) => fetchers.deleteTicket(ticketId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEYS.list(projectId) });
+      qc.invalidateQueries({ queryKey: KEYS.board(projectId) });
+      qc.invalidateQueries({ queryKey: KEYS.backlog(projectId) });
       toast.success('Ticket deleted.');
     },
     onError: () => toast.error('Could not delete ticket.'),
+  });
+}
+
+export function useBoard(projectId: string) {
+  return useQuery({
+    queryKey: KEYS.board(projectId),
+    queryFn: () => fetchers.getBoard(projectId),
+    enabled: !!projectId,
+  });
+}
+
+export function useBacklog(projectId: string) {
+  return useQuery({
+    queryKey: KEYS.backlog(projectId),
+    queryFn: () => fetchers.getBacklog(projectId),
+    enabled: !!projectId,
   });
 }
 

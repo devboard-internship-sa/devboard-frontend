@@ -50,3 +50,17 @@ export async function attachLabel(ticketId: string, labelId: string): Promise<vo
 export async function detachLabel(ticketId: string, labelId: string): Promise<void> {
   await api.delete(`/tickets/${ticketId}/labels/${labelId}/`);
 }
+
+export async function getBoard(projectId: string): Promise<PaginatedTicketMinimal> {
+  const res = await api.get<PaginatedTicketMinimal>(`/projects/${projectId}/board/`, {
+    params: { limit: 100 },
+  });
+  return res.data;
+}
+
+export async function getBacklog(projectId: string): Promise<PaginatedTickets> {
+  const res = await api.get<PaginatedTickets>(`/projects/${projectId}/backlog/`, {
+    params: { limit: 100 },
+  });
+  return res.data;
+}
