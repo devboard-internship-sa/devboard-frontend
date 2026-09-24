@@ -3,38 +3,48 @@
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Edit2, Loader2, Plus, Search, Ticket as TicketIcon, Trash2 } from 'lucide-react';
+
 import { useTickets } from '@/features/tickets/hooks';
 import { useSprints } from '@/features/sprints/hooks';
 import { useLabels } from '@/features/labels/hooks';
 import { useProjectMembers } from '@/features/projects/hooks';
+
 import { TicketFormModal } from '@/features/tickets/ui/TicketFormModal';
 import { DeleteTicketModal } from '@/features/tickets/ui/DeleteTicketModal';
 import { TicketTypeBadge } from '@/features/tickets/ui/TicketTypeBadge';
 import { TicketStatusBadge } from '@/features/tickets/ui/TicketStatusBadge';
 import { TicketPriorityBadge } from '@/features/tickets/ui/TicketPriorityBadge';
 import { LabelPill } from '@/features/labels/ui/LabelPill';
-import type { Ticket, TicketFilters, TicketPriority, TicketStatus, TicketType } from '@/features/tickets/types';
 
-const SELECT = 'rounded border border-[#DFE1E6] px-2.5 py-1.5 text-[12px] text-[#172B4D] outline-none focus:border-[#5B6AF0] bg-white';
+import type {
+  Ticket,
+  TicketFilters,
+  TicketPriority,
+  TicketStatus,
+  TicketType,
+} from '@/features/tickets/types';
+
+const SELECT =
+  'rounded border border-[#DFE1E6] px-2.5 py-1.5 text-[12px] text-[#172B4D] outline-none focus:border-[#5B6AF0] bg-white';
 
 export default function TicketsPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const router = useRouter();
 
-  const [filters, setFilters] = useState<TicketFilters>({});
+  const [filters, setFilters]           = useState<TicketFilters>({});
   const [createOpen, setCreateOpen]     = useState(false);
   const [editTarget, setEditTarget]     = useState<Ticket | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Ticket | null>(null);
 
-  const { data, isLoading }        = useTickets(projectId, filters);
-  const { data: sprintsData }      = useSprints(projectId);
-  const { data: labelsData }       = useLabels(projectId);
-  const { data: membersData }      = useProjectMembers(projectId);
+  const { data, isLoading }   = useTickets(projectId, filters);
+  const { data: sprintsData } = useSprints(projectId);
+  const { data: labelsData }  = useLabels(projectId);
+  const { data: membersData } = useProjectMembers(projectId);
 
   const sprints = sprintsData?.items ?? [];
-  const labels  = labelsData?.items  ?? [];
   const members = membersData?.items ?? [];
 
+  // Client-side text search on top of server-filtered results
   const allTickets = data?.items ?? [];
   const tickets = filters.search
     ? allTickets.filter(t =>
@@ -46,8 +56,13 @@ export default function TicketsPage() {
   const set = <K extends keyof TicketFilters>(key: K, value: TicketFilters[K]) =>
     setFilters(prev => ({ ...prev, [key]: value }));
 
+  const hasActiveFilters =
+    filters.status || filters.type || filters.priority ||
+    filters.assignee_id || filters.sprint_id || filters.search;
+
   return (
     <div className="flex-1 overflow-y-auto p-8">
+      {/* Back */}
       <button
         onClick={() => router.push(`/app/projects/${projectId}`)}
         className="flex items-center gap-1.5 text-[13px] text-[#6B778C] hover:text-[#172B4D] mb-5 transition-colors"
@@ -61,7 +76,9 @@ export default function TicketsPage() {
           <TicketIcon size={18} className="text-[#5B6AF0]" />
           <h1 className="text-[20px] font-semibold text-[#172B4D]">Tickets</h1>
           {data && (
-            <span className="ml-1 text-[13px] text-[#6B778C]">{tickets.length}</span>
+            <span className="ml-1 text-[13px] text-[#6B778C]">
+              {tickets.length}{data.total !== tickets.length ? ` of ${data.total}` : ''}
+            </span>
           )}
         </div>
         <button
@@ -74,7 +91,6 @@ export default function TicketsPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2 mb-4 items-center">
-        {/* Search */}
         <div className="relative">
           <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B778C]" />
           <input
@@ -85,14 +101,22 @@ export default function TicketsPage() {
           />
         </div>
 
-        <select className={SELECT} value={filters.status ?? ''} onChange={e => set('status', e.target.value as TicketStatus | '')}>
+        <select
+          className={SELECT}
+          value={filters.status ?? ''}
+          onChange={e => set('status', e.target.value as TicketStatus | '')}
+        >
           <option value="">All statuses</option>
           <option value="to_do">To Do</option>
           <option value="in_progress">In Progress</option>
           <option value="done">Done</option>
         </select>
 
-        <select className={SELECT} value={filters.type ?? ''} onChange={e => set('type', e.target.value as TicketType | '')}>
+        <select
+          className={SELECT}
+          value={filters.type ?? ''}
+          onChange={e => set('type', e.target.value as TicketType | '')}
+        >
           <option value="">All types</option>
           <option value="epic">Epic</option>
           <option value="story">Story</option>
@@ -101,7 +125,11 @@ export default function TicketsPage() {
           <option value="subtask">Sub-task</option>
         </select>
 
-        <select className={SELECT} value={filters.priority ?? ''} onChange={e => set('priority', e.target.value as TicketPriority | '')}>
+        <select
+          className={SELECT}
+          value={filters.priority ?? ''}
+          onChange={e => set('priority', e.target.value as TicketPriority | '')}
+        >
           <option value="">All priorities</option>
           <option value="urgent">Urgent</option>
           <option value="high">High</option>
@@ -110,7 +138,11 @@ export default function TicketsPage() {
         </select>
 
         {members.length > 0 && (
-          <select className={SELECT} value={filters.assignee_id ?? ''} onChange={e => set('assignee_id', e.target.value)}>
+          <select
+            className={SELECT}
+            value={filters.assignee_id ?? ''}
+            onChange={e => set('assignee_id', e.target.value)}
+          >
             <option value="">All assignees</option>
             {members.map(m => (
               <option key={m.user.id} value={m.user.id}>
@@ -121,13 +153,19 @@ export default function TicketsPage() {
         )}
 
         {sprints.length > 0 && (
-          <select className={SELECT} value={filters.sprint_id ?? ''} onChange={e => set('sprint_id', e.target.value)}>
+          <select
+            className={SELECT}
+            value={filters.sprint_id ?? ''}
+            onChange={e => set('sprint_id', e.target.value)}
+          >
             <option value="">All sprints</option>
-            {sprints.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            {sprints.map(s => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
           </select>
         )}
 
-        {(filters.status || filters.type || filters.priority || filters.assignee_id || filters.sprint_id || filters.search) && (
+        {hasActiveFilters && (
           <button
             onClick={() => setFilters({})}
             className="text-[12px] text-[#5B6AF0] hover:underline ml-1"
@@ -147,10 +185,13 @@ export default function TicketsPage() {
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <TicketIcon size={32} className="text-[#DFE1E6]" />
             <p className="text-[13px] text-[#6B778C]">
-              {data?.total === 0 ? 'No tickets yet.' : 'No tickets match your filters.'}
+              {(data?.total ?? 0) === 0 ? 'No tickets yet.' : 'No tickets match your filters.'}
             </p>
-            {data?.total === 0 && (
-              <button onClick={() => setCreateOpen(true)} className="text-[13px] text-[#5B6AF0] hover:underline">
+            {(data?.total ?? 0) === 0 && (
+              <button
+                onClick={() => setCreateOpen(true)}
+                className="text-[13px] text-[#5B6AF0] hover:underline"
+              >
                 Create your first ticket
               </button>
             )}
@@ -160,7 +201,12 @@ export default function TicketsPage() {
             <thead>
               <tr className="border-b border-[#DFE1E6] bg-[#FAFBFC]">
                 {['', 'Key', 'Summary', 'Status', 'Priority', 'Assignee', 'Sprint', 'Pts', 'Actions'].map(h => (
-                  <th key={h} className="px-3 py-2.5 text-left text-[11px] font-semibold text-[#6B778C] whitespace-nowrap">{h}</th>
+                  <th
+                    key={h}
+                    className="px-3 py-2.5 text-left text-[11px] font-semibold text-[#6B778C] whitespace-nowrap"
+                  >
+                    {h}
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -168,16 +214,16 @@ export default function TicketsPage() {
               {tickets.map(ticket => (
                 <tr
                   key={ticket.id}
-                  className="border-b border-[#DFE1E6] last:border-0 hover:bg-[#FAFBFC] transition-colors cursor-pointer"
                   onClick={() => router.push(`/app/projects/${projectId}/tickets/${ticket.id}`)}
+                  className="border-b border-[#DFE1E6] last:border-0 hover:bg-[#FAFBFC] transition-colors cursor-pointer"
                 >
-                  {/* Type */}
+                  {/* Type badge */}
                   <td className="px-3 py-3 w-8">
                     <TicketTypeBadge type={ticket.type} />
                   </td>
 
                   {/* Key */}
-                  <td className="px-3 py-3 w-20">
+                  <td className="px-3 py-3 w-24">
                     <span className="text-[12px] font-mono text-[#5B6AF0] whitespace-nowrap">
                       {ticket.project.key}-{ticket.number}
                     </span>
@@ -185,7 +231,9 @@ export default function TicketsPage() {
 
                   {/* Summary + labels */}
                   <td className="px-3 py-3 max-w-xs">
-                    <p className="text-[13px] font-medium text-[#172B4D] truncate">{ticket.title}</p>
+                    <p className="text-[13px] font-medium text-[#172B4D] truncate leading-snug">
+                      {ticket.title}
+                    </p>
                     {ticket.labels.length > 0 && (
                       <div className="flex gap-1 mt-1 flex-wrap">
                         {ticket.labels.slice(0, 4).map(l => (
@@ -230,7 +278,7 @@ export default function TicketsPage() {
                     </span>
                   </td>
 
-                  {/* Actions */}
+                  {/* Actions — stop row click propagation */}
                   <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
                     <div className="flex gap-1">
                       <button
@@ -254,14 +302,23 @@ export default function TicketsPage() {
         )}
       </div>
 
+      {/* Modals */}
       {createOpen && (
         <TicketFormModal projectId={projectId} onClose={() => setCreateOpen(false)} />
       )}
       {editTarget && (
-        <TicketFormModal projectId={projectId} ticket={editTarget} onClose={() => setEditTarget(null)} />
+        <TicketFormModal
+          projectId={projectId}
+          ticket={editTarget}
+          onClose={() => setEditTarget(null)}
+        />
       )}
       {deleteTarget && (
-        <DeleteTicketModal projectId={projectId} ticket={deleteTarget} onClose={() => setDeleteTarget(null)} />
+        <DeleteTicketModal
+          projectId={projectId}
+          ticket={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+        />
       )}
     </div>
   );

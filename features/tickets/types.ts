@@ -1,5 +1,11 @@
 import type { UserMinimal } from '@/features/teams/types';
-import type { Label } from '@/features/labels/types';
+
+// Labels as returned by LabelMinimalSerializer (no project field)
+export interface LabelMinimal {
+  id: string;
+  name: string;
+  color: string;
+}
 
 export type TicketType     = 'epic' | 'story' | 'task' | 'bug' | 'subtask';
 export type TicketStatus   = 'to_do' | 'in_progress' | 'done';
@@ -43,7 +49,7 @@ export interface Ticket {
   priority: TicketPriority;
   story_points: number | null;
   sprint: SprintMinimal | null;
-  labels: Label[];
+  labels: LabelMinimal[];
   assignee: UserMinimal | null;
   created_by: UserMinimal | null;
   parent: string | null;
@@ -54,6 +60,29 @@ export interface Ticket {
 
 export interface PaginatedTickets {
   items: Ticket[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+// Shape returned by TicketMinimalSerializer (children endpoint)
+export interface TicketMinimal {
+  id: string;
+  number: number;
+  type: TicketType;
+  title: string;
+  description: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  story_points: number | null;
+  labels: LabelMinimal[];
+  assignee: UserMinimal | null;
+  parent_id: string | null;
+  file_ids: string[];
+}
+
+export interface PaginatedTicketMinimal {
+  items: TicketMinimal[];
   total: number;
   limit: number;
   offset: number;

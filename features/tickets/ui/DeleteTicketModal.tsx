@@ -4,10 +4,11 @@ import { Modal } from '@/components/ui/Modal';
 import { useDeleteTicket } from '../hooks';
 import type { Ticket } from '../types';
 
-export function DeleteTicketModal({ projectId, ticket, onClose }: {
+export function DeleteTicketModal({ projectId, ticket, onClose, onDeleted }: {
   projectId: string;
   ticket: Ticket;
   onClose: () => void;
+  onDeleted?: () => void;
 }) {
   const { mutate: del, isPending } = useDeleteTicket(projectId);
 
@@ -31,7 +32,7 @@ export function DeleteTicketModal({ projectId, ticket, onClose }: {
           Cancel
         </button>
         <button
-          onClick={() => del(ticket.id, { onSuccess: onClose })}
+          onClick={() => del(ticket.id, { onSuccess: () => { onClose(); onDeleted?.(); } })}
           disabled={isPending}
           className="px-4 py-2 rounded bg-[#BF2600] text-sm font-medium text-white hover:bg-[#a52200] disabled:opacity-60 transition-colors"
         >

@@ -1,5 +1,5 @@
 import { api } from '@/lib/axios';
-import type { CreateTicketPayload, PaginatedTickets, Ticket, UpdateTicketPayload } from '../types';
+import type { CreateTicketPayload, PaginatedTicketMinimal, PaginatedTickets, Ticket, UpdateTicketPayload } from '../types';
 
 export async function listTickets(
   projectId: string,
@@ -38,8 +38,8 @@ export async function deleteTicket(ticketId: string): Promise<void> {
   await api.delete(`/tickets/${ticketId}/`);
 }
 
-export async function getTicketChildren(ticketId: string): Promise<PaginatedTickets> {
-  const res = await api.get<PaginatedTickets>(`/tickets/${ticketId}/children/`);
+export async function getTicketChildren(ticketId: string): Promise<PaginatedTicketMinimal> {
+  const res = await api.get<PaginatedTicketMinimal>(`/tickets/${ticketId}/children/`);
   return res.data;
 }
 

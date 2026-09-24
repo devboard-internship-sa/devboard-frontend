@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import * as fetchers from '../fetchers';
 import type { CreateTicketPayload, TicketFilters, UpdateTicketPayload } from '../types';
+// TicketMinimal / PaginatedTicketMinimal are the shapes from children endpoint
 
 const KEYS = {
   list:     (pid: string) => ['tickets', 'project', pid] as const,
