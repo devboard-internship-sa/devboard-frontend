@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Loader2 } from 'lucide-react';
 import {
@@ -366,8 +366,22 @@ function SettingsTab({ teamId, name }: { teamId: string; name: string }) {
 export default function TeamDetailPage() {
   const { teamId } = useParams<{ teamId: string }>();
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>('Overview');
   const { data: team, isLoading } = useTeam(teamId);
+
+  const [tab, setTab] = useState<Tab>('Overview');
+
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('tab') ?? '';
+    const match = TABS.find((t) => t.toLowerCase() === raw.toLowerCase());
+    if (match) setTab(match);
+  }, []);
+
+  const handleTabChange = (t: Tab) => {
+    setTab(t);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', t.toLowerCase());
+    router.replace(url.pathname + url.search);
+  };
 
   if (isLoading) {
     return (
@@ -406,7 +420,7 @@ export default function TeamDetailPage() {
         {TABS.map((t) => (
           <button
             key={t}
-            onClick={() => setTab(t)}
+            onClick={() => handleTabChange(t)}
             className={`px-4 py-2.5 text-[14px] border-b-2 -mb-px transition-colors ${
               tab === t
                 ? 'text-[#172B4D] border-[#5B6AF0] font-semibold'
