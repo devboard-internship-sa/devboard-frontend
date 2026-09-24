@@ -5,7 +5,8 @@ const BACKEND = process.env.API_URL ?? 'http://localhost:8000';
 
 export async function POST(_req: NextRequest) {
   const cookieStore = await cookies();
-  const accessToken = cookieStore.get('access_token')?.value;
+  const accessToken  = cookieStore.get('access_token')?.value;
+  const refreshToken = cookieStore.get('refresh_token')?.value;
 
   await fetch(`${BACKEND}/api/auth/logout/all/`, {
     method: 'POST',
@@ -13,6 +14,7 @@ export async function POST(_req: NextRequest) {
       'Content-Type': 'application/json',
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },
+    body: JSON.stringify({ refresh_token: refreshToken ?? '' }),
   }).catch(() => {});
 
   cookieStore.delete('access_token');

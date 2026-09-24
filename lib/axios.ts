@@ -16,7 +16,10 @@ api.interceptors.response.use(
     const isAuthEndpoint =
       url.includes('/auth/login') ||
       url.includes('/auth/register') ||
-      url.includes('/auth/refresh');
+      url.includes('/auth/refresh') ||
+      url.includes('/auth/password/reset-confirm') ||
+      url.includes('/auth/password/reset') ||
+      url.includes('/auth/email/validate');
 
     // Django DRF returns 403 (not 401) for unauthenticated requests when no
     // WWW-Authenticate header is set. Treat the specific "credentials not provided"

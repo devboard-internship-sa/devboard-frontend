@@ -3,8 +3,12 @@ import { NextRequest, NextResponse } from 'next/server';
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Auth route handlers manage cookies themselves — skip header injection
-  if (pathname.startsWith('/api/auth/')) {
+  // All /api/auth/* routes are public (AllowAny) or have their own Next.js
+  // route handlers — except password/change which requires IsAuthenticated.
+  if (
+    pathname.startsWith('/api/auth/') &&
+    !pathname.startsWith('/api/auth/password/change/')
+  ) {
     return NextResponse.next();
   }
 
