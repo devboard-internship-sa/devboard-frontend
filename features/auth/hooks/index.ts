@@ -52,7 +52,9 @@ export function useLogout() {
 export function useLogoutAll() {
   return useMutation({
     mutationFn: fetchers.logoutAll,
-    onSuccess: () => toast.success('Signed out of all devices.'),
+    onSuccess: () => {
+      if (typeof window !== 'undefined') window.location.href = '/login';
+    },
     onError: () => toast.error('Logout failed. Please try again.'),
   });
 }
@@ -87,9 +89,6 @@ export function useResetPasswordConfirm() {
   return useMutation({
     mutationFn: (data: ResetPasswordConfirmPayload) =>
       fetchers.resetPasswordConfirm(data),
-    onSuccess: () => toast.success('Password updated. You can now sign in.'),
-    onError: (err) =>
-      toast.error(apiErrorMessage(err, 'Reset link is invalid or expired.')),
   });
 }
 

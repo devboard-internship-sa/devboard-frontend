@@ -3,8 +3,12 @@ import { NextRequest, NextResponse } from 'next/server';
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Auth route handlers manage cookies themselves — skip header injection
-  if (pathname.startsWith('/api/auth/')) {
+  // All /api/auth/* routes are public (AllowAny) or have their own Next.js
+  // route handlers — except password/change which requires IsAuthenticated.
+  if (
+    pathname.startsWith('/api/auth/') &&
+    !pathname.startsWith('/api/auth/password/change/')
+  ) {
     return NextResponse.next();
   }
 
@@ -16,7 +20,10 @@ export function middleware(req: NextRequest) {
     return NextResponse.next({ request: { headers } });
   }
 
-  return NextResponse.next();
+  // No access_token cookie — return 401 so the axios interceptor can trigger
+  // the refresh flow. Without this, FastAPI's HTTPBearer returns 403 for missing
+  // credentials and the interceptor never fires.
+  return NextResponse.json({ detail: 'Unauthorized' }, { status: 401 });
 }
 
 export const config = {

@@ -2,31 +2,26 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   LayoutGrid, Users, FolderOpen, ChevronRight, ChevronDown,
   Kanban, AlignLeft, Zap, Layers, Tag, BarChart2, Settings,
-  Bell, LogOut, Paperclip, LayoutDashboard,
+  LogOut, Paperclip, LayoutDashboard,
 } from 'lucide-react';
 import { useTeams, useTeamProjects } from '@/features/teams/hooks';
 import { useLogout } from '@/features/auth/hooks';
-import type { UserInfo } from '@/features/auth/types';
-
-interface Props {
-  user: UserInfo | null;
-}
 
 const PROJECT_VIEWS = [
-  { key: 'home',             label: 'Home',     icon: LayoutDashboard },
-  { key: 'board',            label: 'Board',    icon: Kanban },
-  { key: 'backlog',          label: 'Backlog',  icon: AlignLeft },
-  { key: 'tickets',          label: 'Issues',   icon: Zap },
-  { key: 'sprints',          label: 'Sprints',  icon: Layers },
-  { key: 'labels',           label: 'Labels',   icon: Tag },
-  { key: 'files',            label: 'Files',    icon: Paperclip },
-  { key: 'reports',          label: 'Reports',  icon: BarChart2 },
-  { key: 'settings/members', label: 'Settings', icon: Settings },
-];
+  { key: 'home',     label: 'Home',     icon: LayoutDashboard },
+  { key: 'board',    label: 'Board',    icon: Kanban },
+  { key: 'backlog',  label: 'Backlog',  icon: AlignLeft },
+  { key: 'tickets',  label: 'Issues',   icon: Zap },
+  { key: 'sprints',  label: 'Sprints',  icon: Layers },
+  { key: 'labels',   label: 'Labels',   icon: Tag },
+  { key: 'files',    label: 'Files',    icon: Paperclip },
+  { key: 'reports',  label: 'Reports',  icon: BarChart2 },
+  { key: 'settings', label: 'Settings', icon: Settings },
+] as const;
 
 function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
   teamId: string;
@@ -36,6 +31,8 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
   path: string;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentTab = searchParams.get('tab') ?? '';
   const [open, setOpen] = useState(false);
   const { data } = useTeamProjects(open ? teamId : '');
 
@@ -72,20 +69,36 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
                 <span className="truncate">{project.name}</span>
               </button>
 
-              {currentProjectId === project.id && PROJECT_VIEWS.map((v) => (
-                <button
-                  key={v.key}
-                  onClick={() => router.push(`/app/projects/${project.id}/${v.key}`)}
-                  className={`flex w-full items-center gap-1.5 rounded pl-6 pr-3 py-[3px] text-[12px] transition-colors ${
-                    path.includes(`/${v.key}`)
-                      ? 'bg-[rgba(91,106,240,0.22)] text-white'
-                      : 'text-white/50 hover:bg-white/5 hover:text-white'
-                  }`}
-                >
-                  <v.icon size={12} className="shrink-0" />
-                  {v.label}
-                </button>
-              ))}
+              {currentProjectId === project.id && PROJECT_VIEWS.map((v) => {
+                const base = `/app/projects/${project.id}`;
+                const onProjectRoot = path === base;
+                let href: string;
+                let isActive: boolean;
+                if (v.key === 'home') {
+                  href = base;
+                  isActive = onProjectRoot && currentTab !== 'settings';
+                } else if (v.key === 'settings') {
+                  href = `${base}?tab=settings`;
+                  isActive = onProjectRoot && currentTab === 'settings';
+                } else {
+                  href = `${base}/${v.key}`;
+                  isActive = path.startsWith(`${base}/${v.key}`);
+                }
+                return (
+                  <button
+                    key={v.key}
+                    onClick={() => router.push(href)}
+                    className={`flex w-full items-center gap-1.5 rounded pl-6 pr-3 py-[3px] text-[12px] transition-colors ${
+                      isActive
+                        ? 'bg-[rgba(91,106,240,0.22)] text-white'
+                        : 'text-white/50 hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <v.icon size={12} className="shrink-0" />
+                    {v.label}
+                  </button>
+                );
+              })}
             </div>
           ))}
         </div>
@@ -94,21 +107,13 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
   );
 }
 
-export function Sidebar({ user }: Props) {
+export function Sidebar() {
   const router = useRouter();
   const path = usePathname();
   const { data: teamsData } = useTeams();
   const { mutate: logout, isPending: loggingOut } = useLogout();
 
   const currentProjectId = path.match(/\/app\/projects\/([^/]+)/)?.[1] ?? null;
-
-  const initials = user
-    ? `${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}`.toUpperCase()
-    : '?';
-
-  const displayName = user
-    ? `${user.first_name} ${user.last_name}`.trim() || user.email
-    : '';
 
   const handleLogout = () => {
     logout(undefined, {
@@ -134,32 +139,13 @@ export function Sidebar({ user }: Props) {
 
   return (
     <aside className="w-[220px] min-w-[220px] bg-[#253858] flex flex-col overflow-hidden">
-      {/* Logo + user */}
+      {/* Logo */}
       <div className="px-3 pt-4 pb-3 border-b border-white/7 shrink-0">
-        <div className="flex items-center gap-2 mb-3.5">
+        <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-md bg-[#5B6AF0] flex items-center justify-center shrink-0">
             <LayoutGrid size={15} color="#fff" />
           </div>
           <span className="text-white font-bold text-[15px] tracking-tight">Devboard</span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={() => router.push('/app/notifications')}
-            className="p-1.5 rounded text-white/60 hover:bg-white/7 hover:text-white transition-colors"
-            title="Notifications"
-          >
-            <Bell size={15} />
-          </button>
-          <button
-            onClick={() => router.push('/app/profile')}
-            className="flex items-center gap-2 px-1.5 py-1 rounded hover:bg-white/7 transition-colors"
-          >
-            <div className="w-7 h-7 rounded-full bg-[#5B6AF0] flex items-center justify-center text-[10px] font-bold text-white shrink-0">
-              {initials}
-            </div>
-            <span className="text-white/80 text-[12px] truncate max-w-[120px]">{displayName}</span>
-          </button>
         </div>
       </div>
 

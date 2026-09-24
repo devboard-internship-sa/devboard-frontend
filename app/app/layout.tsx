@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { Sidebar } from '@/components/app/Sidebar';
+import { Header }  from '@/components/app/Header';
 import type { UserInfo } from '@/features/auth/types';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -13,10 +14,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <Sidebar user={user} />
-      <main className="flex-1 overflow-hidden flex flex-col bg-[#F4F5F7]">
-        {children}
-      </main>
+      <Sidebar />
+      <div className="flex-1 overflow-hidden flex flex-col bg-[#F4F5F7]">
+        <Header user={user} />
+        <main className="flex-1 overflow-hidden flex flex-col">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
