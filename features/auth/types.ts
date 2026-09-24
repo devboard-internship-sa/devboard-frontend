@@ -1,12 +1,14 @@
-export interface AuthTokens {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  user: {
-    id: string;
-    email: string;
-    global_role: string;
-  };
+export interface UserInfo {
+  id: string;
+  email: string;
+  global_role: string;
+  first_name: string;
+  last_name: string;
+}
+
+// Returned by our Next.js login route handler (tokens stay in httpOnly cookies)
+export interface LoginResponse {
+  user: UserInfo;
 }
 
 export interface RegisterPayload {

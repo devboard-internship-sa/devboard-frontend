@@ -1,8 +1,8 @@
 import { api } from '@/lib/axios';
 import type {
-  AuthTokens,
   ChangePasswordPayload,
   LoginPayload,
+  LoginResponse,
   RegisterPayload,
   ResendValidationPayload,
   ResetPasswordConfirmPayload,
@@ -13,25 +13,17 @@ export async function register(data: RegisterPayload): Promise<void> {
   await api.post('/auth/register/', data);
 }
 
-export async function login(data: LoginPayload): Promise<AuthTokens> {
-  const res = await api.post<AuthTokens>('/auth/login/', data);
+export async function login(data: LoginPayload): Promise<LoginResponse> {
+  const res = await api.post<LoginResponse>('/auth/login/', data);
   return res.data;
 }
 
-export async function refreshToken(refresh: string): Promise<{ access_token: string; refresh_token: string }> {
-  const res = await api.post<{ access_token: string; refresh_token: string }>(
-    '/auth/refresh/',
-    { refresh_token: refresh },
-  );
-  return res.data;
-}
-
-export async function logout(refreshToken: string): Promise<void> {
-  await api.post('/auth/logout/', { refresh_token: refreshToken });
+export async function logout(): Promise<void> {
+  await api.post('/auth/logout/');
 }
 
 export async function logoutAll(): Promise<void> {
-  await api.post('/auth/logout/all/');
+  await api.post('/auth/logout-all/');
 }
 
 export async function validateEmail(token: string): Promise<true> {
