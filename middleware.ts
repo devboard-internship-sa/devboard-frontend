@@ -16,7 +16,10 @@ export function middleware(req: NextRequest) {
     return NextResponse.next({ request: { headers } });
   }
 
-  return NextResponse.next();
+  // No access_token cookie — return 401 so the axios interceptor can trigger
+  // the refresh flow. Without this, FastAPI's HTTPBearer returns 403 for missing
+  // credentials and the interceptor never fires.
+  return NextResponse.json({ detail: 'Unauthorized' }, { status: 401 });
 }
 
 export const config = {
