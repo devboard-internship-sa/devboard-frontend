@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   LayoutGrid, Users, FolderOpen, ChevronRight, ChevronDown,
   Kanban, AlignLeft, Zap, Layers, Tag, BarChart2, Settings,
@@ -17,16 +17,16 @@ interface Props {
 }
 
 const PROJECT_VIEWS = [
-  { key: 'home',             label: 'Home',     icon: LayoutDashboard },
-  { key: 'board',            label: 'Board',    icon: Kanban },
-  { key: 'backlog',          label: 'Backlog',  icon: AlignLeft },
-  { key: 'tickets',          label: 'Issues',   icon: Zap },
-  { key: 'sprints',          label: 'Sprints',  icon: Layers },
-  { key: 'labels',           label: 'Labels',   icon: Tag },
-  { key: 'files',            label: 'Files',    icon: Paperclip },
-  { key: 'reports',          label: 'Reports',  icon: BarChart2 },
-  { key: 'settings/members', label: 'Settings', icon: Settings },
-];
+  { key: 'home',     label: 'Home',     icon: LayoutDashboard },
+  { key: 'board',    label: 'Board',    icon: Kanban },
+  { key: 'backlog',  label: 'Backlog',  icon: AlignLeft },
+  { key: 'tickets',  label: 'Issues',   icon: Zap },
+  { key: 'sprints',  label: 'Sprints',  icon: Layers },
+  { key: 'labels',   label: 'Labels',   icon: Tag },
+  { key: 'files',    label: 'Files',    icon: Paperclip },
+  { key: 'reports',  label: 'Reports',  icon: BarChart2 },
+  { key: 'settings', label: 'Settings', icon: Settings },
+] as const;
 
 function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
   teamId: string;
@@ -36,6 +36,8 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
   path: string;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentTab = searchParams.get('tab') ?? '';
   const [open, setOpen] = useState(false);
   const { data } = useTeamProjects(open ? teamId : '');
 
@@ -72,20 +74,36 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
                 <span className="truncate">{project.name}</span>
               </button>
 
-              {currentProjectId === project.id && PROJECT_VIEWS.map((v) => (
-                <button
-                  key={v.key}
-                  onClick={() => router.push(`/app/projects/${project.id}/${v.key}`)}
-                  className={`flex w-full items-center gap-1.5 rounded pl-6 pr-3 py-[3px] text-[12px] transition-colors ${
-                    path.includes(`/${v.key}`)
-                      ? 'bg-[rgba(91,106,240,0.22)] text-white'
-                      : 'text-white/50 hover:bg-white/5 hover:text-white'
-                  }`}
-                >
-                  <v.icon size={12} className="shrink-0" />
-                  {v.label}
-                </button>
-              ))}
+              {currentProjectId === project.id && PROJECT_VIEWS.map((v) => {
+                const base = `/app/projects/${project.id}`;
+                const onProjectRoot = path === base;
+                let href: string;
+                let isActive: boolean;
+                if (v.key === 'home') {
+                  href = base;
+                  isActive = onProjectRoot && currentTab !== 'settings';
+                } else if (v.key === 'settings') {
+                  href = `${base}?tab=settings`;
+                  isActive = onProjectRoot && currentTab === 'settings';
+                } else {
+                  href = `${base}/${v.key}`;
+                  isActive = path.startsWith(`${base}/${v.key}`);
+                }
+                return (
+                  <button
+                    key={v.key}
+                    onClick={() => router.push(href)}
+                    className={`flex w-full items-center gap-1.5 rounded pl-6 pr-3 py-[3px] text-[12px] transition-colors ${
+                      isActive
+                        ? 'bg-[rgba(91,106,240,0.22)] text-white'
+                        : 'text-white/50 hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <v.icon size={12} className="shrink-0" />
+                    {v.label}
+                  </button>
+                );
+              })}
             </div>
           ))}
         </div>
