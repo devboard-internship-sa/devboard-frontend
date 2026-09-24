@@ -36,10 +36,7 @@ export function useRegister() {
 export function useLogin() {
   return useMutation({
     mutationFn: (data: LoginPayload) => fetchers.login(data),
-    onSuccess: (tokens) => {
-      localStorage.setItem('access_token', tokens.access_token);
-      localStorage.setItem('refresh_token', tokens.refresh_token);
-    },
+    // Tokens are set as httpOnly cookies by the route handler — nothing to store here
     onError: (err) =>
       toast.error(apiErrorMessage(err, 'Invalid email or password.')),
   });
@@ -47,14 +44,7 @@ export function useLogin() {
 
 export function useLogout() {
   return useMutation({
-    mutationFn: () => {
-      const refresh = localStorage.getItem('refresh_token') ?? '';
-      return fetchers.logout(refresh);
-    },
-    onSettled: () => {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-    },
+    mutationFn: fetchers.logout,
     onError: () => toast.error('Logout failed. Please try again.'),
   });
 }
@@ -62,10 +52,6 @@ export function useLogout() {
 export function useLogoutAll() {
   return useMutation({
     mutationFn: fetchers.logoutAll,
-    onSettled: () => {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-    },
     onSuccess: () => toast.success('Signed out of all devices.'),
     onError: () => toast.error('Logout failed. Please try again.'),
   });

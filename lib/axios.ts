@@ -5,24 +5,47 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-api.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('access_token');
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+let isRefreshing = false;
+let refreshQueue: Array<(ok: boolean) => void> = [];
 
 api.interceptors.response.use(
   (res) => res,
   async (err) => {
-    const url: string = err.config?.url ?? '';
-    const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register');
-    if (err.response?.status === 401 && !isAuthEndpoint && typeof window !== 'undefined') {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-      window.location.href = '/login';
+    const original = err.config;
+    const url: string = original?.url ?? '';
+    const isAuthEndpoint =
+      url.includes('/auth/login') ||
+      url.includes('/auth/register') ||
+      url.includes('/auth/refresh');
+
+    if (err.response?.status === 401 && !isAuthEndpoint && !original._retry) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          refreshQueue.push((ok) => {
+            if (ok) resolve(api(original));
+            else reject(err);
+          });
+        });
+      }
+
+      original._retry = true;
+      isRefreshing = true;
+
+      try {
+        await api.post('/auth/refresh/');
+        refreshQueue.forEach((cb) => cb(true));
+        refreshQueue = [];
+        isRefreshing = false;
+        return api(original);
+      } catch {
+        refreshQueue.forEach((cb) => cb(false));
+        refreshQueue = [];
+        isRefreshing = false;
+        if (typeof window !== 'undefined') window.location.href = '/login';
+        return Promise.reject(err);
+      }
     }
+
     return Promise.reject(err);
   },
 );
