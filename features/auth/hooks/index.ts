@@ -1,8 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import * as fetchers from '../fetchers';
+import type { UserInfo } from '../types';
 import type {
   ChangePasswordPayload,
   LoginPayload,
@@ -99,4 +101,18 @@ export function useChangePassword() {
     onError: (err) =>
       toast.error(apiErrorMessage(err, 'Could not change password.')),
   });
+}
+
+export function useCurrentUser(): UserInfo | null {
+  const [user, setUser] = useState<UserInfo | null>(null);
+  useEffect(() => {
+    try {
+      const raw = document.cookie
+        .split('; ')
+        .find(row => row.startsWith('devboard_user='))
+        ?.split('=').slice(1).join('=');
+      if (raw) setUser(JSON.parse(decodeURIComponent(raw)) as UserInfo);
+    } catch {}
+  }, []);
+  return user;
 }
