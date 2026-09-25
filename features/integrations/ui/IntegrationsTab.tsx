@@ -17,7 +17,7 @@ import type { Channel, InboundWebhook, WebhookProvider } from '../types';
 interface Props { projectId: string }
 
 export function IntegrationsTab({ projectId }: Props) {
-  const { canEditProject } = useProjectPermissions(projectId);
+  const { canEditProject, canDeleteProject } = useProjectPermissions(projectId);
 
   // ── Channels ──────────────────────────────────────────────────────────────
   const [channelModal, setChannelModal] = useState<'new' | Channel | null>(null);
@@ -136,6 +136,7 @@ export function IntegrationsTab({ projectId }: Props) {
                 onDelete={(id) => deleteChannel(id)}
                 isUpdating={updatingChannel}
                 canManage={canEditProject}
+                canDelete={canDeleteProject}
               />
             ))}
           </div>
@@ -200,6 +201,7 @@ export function IntegrationsTab({ projectId }: Props) {
                       onDelete={(id) => deleteWebhook(id)}
                       isUpdating={updatingWebhook}
                       canManage={canEditProject}
+                      canDelete={canDeleteProject}
                     />
                   ))
                 )}

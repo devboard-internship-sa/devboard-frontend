@@ -16,9 +16,10 @@ interface Props {
   onDelete: (id: string) => void;
   isUpdating: boolean;
   canManage?: boolean;
+  canDelete?: boolean;
 }
 
-export function InboundWebhookRow({ webhook: wh, onToggle, onRotateSecret, onDelete, isUpdating, canManage = true }: Props) {
+export function InboundWebhookRow({ webhook: wh, onToggle, onRotateSecret, onDelete, isUpdating, canManage = true, canDelete = true }: Props) {
   const [confirmDel, setConfirmDel]       = useState(false);
   const [confirmRotate, setConfirmRotate] = useState(false);
   const [copied, setCopied]               = useState<'url' | null>(null);
@@ -111,28 +112,30 @@ export function InboundWebhookRow({ webhook: wh, onToggle, onRotateSecret, onDel
             )}
 
             {/* Delete */}
-            {confirmDel ? (
-              <div className="flex items-center gap-1">
+            {canDelete && (
+              confirmDel ? (
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => { onDelete(wh.id); setConfirmDel(false); }}
+                    className="rounded bg-[#BF2600] px-2 py-0.5 text-[10px] font-medium text-white hover:bg-[#a52200]"
+                  >
+                    Delete
+                  </button>
+                  <button
+                    onClick={() => setConfirmDel(false)}
+                    className="rounded border border-[#DFE1E6] px-2 py-0.5 text-[10px] text-[#6B778C] hover:bg-[#F4F5F7]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
                 <button
-                  onClick={() => { onDelete(wh.id); setConfirmDel(false); }}
-                  className="rounded bg-[#BF2600] px-2 py-0.5 text-[10px] font-medium text-white hover:bg-[#a52200]"
+                  onClick={() => setConfirmDel(true)}
+                  className="rounded p-1 text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600] transition-colors"
                 >
-                  Delete
+                  <Trash2 size={13} />
                 </button>
-                <button
-                  onClick={() => setConfirmDel(false)}
-                  className="rounded border border-[#DFE1E6] px-2 py-0.5 text-[10px] text-[#6B778C] hover:bg-[#F4F5F7]"
-                >
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => setConfirmDel(true)}
-                className="rounded p-1 text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600] transition-colors"
-              >
-                <Trash2 size={13} />
-              </button>
+              )
             )}
           </div>
         )}
