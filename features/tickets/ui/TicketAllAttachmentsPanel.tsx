@@ -1,12 +1,15 @@
 'use client';
 
-import { File, Download, Trash2, Loader2 } from 'lucide-react';
-import { useAttachments, useUploadAttachment, useDownloadAttachment, useDeleteAttachment } from '@/features/attachments/hooks';
+import { useState } from 'react';
+import { File, Download, Trash2, Eye, Loader2 } from 'lucide-react';
+import { useAttachments, useUploadAttachment, useDeleteAttachment } from '@/features/attachments/hooks';
+import { bulkDownloadUrls } from '@/features/attachments/fetchers';
 import { FileDropzone } from '@/features/attachments/ui/FileDropzone';
+import { FilePreviewModal } from '@/features/attachments/ui/FilePreviewModal';
+import { getPreviewType } from '@/features/attachments/ui/getPreviewType';
 import { useComments } from '@/features/comments/hooks';
 import type { Comment } from '@/features/comments/types';
 import type { Attachment } from '@/features/attachments/types';
-import { useState } from 'react';
 
 function formatBytes(bytes: number | null): string {
   if (!bytes) return '—';
@@ -23,54 +26,106 @@ function FileListItem({
   entityType: 'ticket' | 'comment';
   entityId: string;
 }) {
-  const [confirmDel, setConfirmDel]               = useState(false);
-  const { mutate: download, isPending: downloading } = useDownloadAttachment();
-  const { mutate: del, isPending: deleting }         = useDeleteAttachment(entityType, entityId);
+  const [confirmDel, setConfirmDel]         = useState(false);
+  const [previewUrl, setPreviewUrl]         = useState<string | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+
+  const { mutate: del, isPending: deleting } = useDeleteAttachment(entityType, entityId);
+  const previewType = getPreviewType(file.detected_content_type, file.original_filename);
+
+  async function openPreview() {
+    setLoadingPreview(true);
+    try {
+      const urls = await bulkDownloadUrls([file.id], true);
+      const url  = urls[0]?.download_url;
+      if (url) setPreviewUrl(url);
+    } finally {
+      setLoadingPreview(false);
+    }
+  }
+
+  async function handleDownload() {
+    const urls = await bulkDownloadUrls([file.id], false);
+    const url  = urls[0]?.download_url;
+    if (url) window.open(url, '_blank', 'noopener');
+  }
 
   return (
-    <div className="flex items-center gap-2 py-1.5 px-1 rounded hover:bg-[#F4F5F7] group transition-colors">
-      <File size={13} className="text-[#6B778C] shrink-0" />
-      <span className="flex-1 text-[12px] text-[#172B4D] truncate" title={file.original_filename}>
-        {file.original_filename}
-      </span>
-      <span className="text-[11px] text-[#A5ADBA] shrink-0">{formatBytes(file.file_size_bytes)}</span>
+    <>
+      <div className="flex items-center gap-2 py-1.5 px-1 rounded hover:bg-[#F4F5F7] group transition-colors">
+        <File size={13} className="text-[#6B778C] shrink-0" />
 
-      {confirmDel ? (
-        <div className="flex items-center gap-1 shrink-0">
+        {previewType !== null ? (
           <button
-            onClick={() => del(file.id, { onSuccess: () => setConfirmDel(false) })}
-            disabled={deleting}
-            className="px-1.5 py-0.5 rounded bg-[#BF2600] text-[10px] font-medium text-white hover:bg-[#a52200] disabled:opacity-60"
+            onClick={openPreview}
+            disabled={loadingPreview}
+            className="flex-1 text-[12px] text-[#5B6AF0] hover:underline truncate text-left disabled:opacity-60"
+            title={file.original_filename}
           >
-            {deleting ? '…' : 'Del'}
+            {file.original_filename}
           </button>
-          <button
-            onClick={() => setConfirmDel(false)}
-            className="px-1.5 py-0.5 rounded border border-[#DFE1E6] text-[10px] text-[#6B778C] hover:bg-[#F4F5F7]"
-          >
-            No
-          </button>
-        </div>
-      ) : (
-        <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-          <button
-            onClick={() => download(file.id)}
-            disabled={downloading}
-            className="p-1 rounded text-[#5B6AF0] hover:bg-[#EEF0FD] disabled:opacity-60"
-            title="Download"
-          >
-            <Download size={12} />
-          </button>
-          <button
-            onClick={() => setConfirmDel(true)}
-            className="p-1 rounded text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600]"
-            title="Delete"
-          >
-            <Trash2 size={12} />
-          </button>
-        </div>
+        ) : (
+          <span className="flex-1 text-[12px] text-[#172B4D] truncate" title={file.original_filename}>
+            {file.original_filename}
+          </span>
+        )}
+
+        <span className="text-[11px] text-[#A5ADBA] shrink-0">{formatBytes(file.file_size_bytes)}</span>
+
+        {confirmDel ? (
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={() => del(file.id, { onSuccess: () => setConfirmDel(false) })}
+              disabled={deleting}
+              className="px-1.5 py-0.5 rounded bg-[#BF2600] text-[10px] font-medium text-white hover:bg-[#a52200] disabled:opacity-60"
+            >
+              {deleting ? '…' : 'Del'}
+            </button>
+            <button
+              onClick={() => setConfirmDel(false)}
+              className="px-1.5 py-0.5 rounded border border-[#DFE1E6] text-[10px] text-[#6B778C] hover:bg-[#F4F5F7]"
+            >
+              No
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+            {previewType !== null && (
+              <button
+                onClick={openPreview}
+                disabled={loadingPreview}
+                className="p-1 rounded text-[#6B778C] hover:bg-[#F4F5F7] disabled:opacity-60"
+                title="Preview"
+              >
+                {loadingPreview ? <Loader2 size={11} className="animate-spin" /> : <Eye size={11} />}
+              </button>
+            )}
+            <button
+              onClick={handleDownload}
+              className="p-1 rounded text-[#5B6AF0] hover:bg-[#EEF0FD]"
+              title="Download"
+            >
+              <Download size={11} />
+            </button>
+            <button
+              onClick={() => setConfirmDel(true)}
+              className="p-1 rounded text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600]"
+              title="Delete"
+            >
+              <Trash2 size={11} />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {previewUrl && (
+        <FilePreviewModal
+          file={file}
+          downloadUrl={previewUrl}
+          onClose={() => setPreviewUrl(null)}
+        />
       )}
-    </div>
+    </>
   );
 }
 

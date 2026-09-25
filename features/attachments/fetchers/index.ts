@@ -34,6 +34,33 @@ function sanitizeFilename(name: string): string {
   return clean + ext.replace(/[^a-zA-Z0-9._-]/g, '');
 }
 
+const EXT_MIME: Record<string, string> = {
+  doc:  'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls:  'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt:  'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  pdf:  'application/pdf',
+  txt:  'text/plain',
+  csv:  'text/csv',
+  json: 'application/json',
+  png:  'image/png',
+  jpg:  'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif:  'image/gif',
+  webp: 'image/webp',
+  mp4:  'video/mp4',
+  webm: 'video/webm',
+  zip:  'application/zip',
+};
+
+function inferMimeType(file: File): string {
+  if (file.type) return file.type;
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  return EXT_MIME[ext] ?? '';
+}
+
 function safeContentType(mime: string): string {
   const lower = mime.split(';')[0].trim().toLowerCase();
   return ALLOWED_MIME_TYPES.has(lower) ? lower : 'application/octet-stream';
@@ -56,11 +83,12 @@ export async function requestUploadUrl(payload: UploadAttachmentPayload): Promis
 }
 
 // Step 2: PUT directly to the presigned URL — no auth headers, plain fetch
-export async function uploadToPresignedUrl(uploadUrl: string, file: File): Promise<void> {
+// contentType must match what was declared to /upload-url/ (it's baked into the presigned URL signature)
+export async function uploadToPresignedUrl(uploadUrl: string, file: File, contentType: string): Promise<void> {
   const res = await fetch(uploadUrl, {
     method: 'PUT',
     body: file,
-    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    headers: { 'Content-Type': contentType },
   });
   if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
 }
@@ -91,7 +119,7 @@ export async function uploadAttachment(
   entityType: EntityType,
   entityId: string,
 ): Promise<Attachment> {
-  const contentType = safeContentType(file.type);
+  const contentType = safeContentType(inferMimeType(file));
   const { file_id, upload_url } = await requestUploadUrl({
     original_filename: sanitizeFilename(file.name),
     declared_content_type: contentType,
@@ -99,6 +127,6 @@ export async function uploadAttachment(
     entity_id: entityId,
     declared_size_bytes: file.size,
   });
-  await uploadToPresignedUrl(upload_url, file);
+  await uploadToPresignedUrl(upload_url, file, contentType);
   return confirmUpload(file_id);
 }
