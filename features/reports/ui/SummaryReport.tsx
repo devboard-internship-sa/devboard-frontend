@@ -4,24 +4,9 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, PieChart, Pie, Cell,
 } from 'recharts';
-import { CheckCircle2, Circle, Loader } from 'lucide-react';
 import { useProjectSummary } from '../hooks';
 import { ReportCard } from './ReportCard';
 
-interface KpiProps { label: string; value: number; icon: React.ReactNode; color: string; bg: string }
-function KpiCard({ label, value, icon, color, bg }: KpiProps) {
-  return (
-    <div className={`flex items-center gap-4 rounded-lg border border-[#DFE1E6] bg-white px-5 py-4`}>
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${bg}`}>
-        {icon}
-      </span>
-      <div>
-        <p className="text-[26px] font-bold leading-none text-[#172B4D]">{value}</p>
-        <p className={`mt-1 text-[11px] font-semibold uppercase tracking-wide ${color}`}>{label}</p>
-      </div>
-    </div>
-  );
-}
 
 const PIE_COLORS = ['#DFE1E6', '#5B6AF0', '#00875A'];
 
@@ -49,13 +34,6 @@ export function SummaryReport({ projectId }: { projectId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* KPI strip */}
-      <div className="grid grid-cols-3 gap-3">
-        <KpiCard label="To Do"       value={todo}       color="text-[#6B778C]" bg="bg-[#F4F5F7]" icon={<Circle      size={18} className="text-[#6B778C]" />} />
-        <KpiCard label="In Progress" value={inProgress} color="text-[#0052CC]" bg="bg-[#DEEBFF]" icon={<Loader      size={18} className="text-[#0052CC]" />} />
-        <KpiCard label="Done"        value={done}       color="text-[#006644]" bg="bg-[#E3FCEF]" icon={<CheckCircle2 size={18} className="text-[#00875A]" />} />
-      </div>
-
       <div className="grid gap-4" style={{ gridTemplateColumns: '1fr 220px' }}>
         {/* Trend chart */}
         <ReportCard

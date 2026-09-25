@@ -8,8 +8,10 @@ import {
   Kanban, AlignLeft, Zap, Layers, Tag, BarChart2, Settings,
   LogOut, Paperclip, LayoutDashboard,
 } from 'lucide-react';
-import { useTeams, useTeamProjects } from '@/features/teams/hooks';
+import { useTeams } from '@/features/teams/hooks';
+import { useProjects } from '@/features/projects/hooks';
 import { useLogout } from '@/features/auth/hooks';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 
 const PROJECT_VIEWS = [
   { key: 'home',     label: 'Home',     icon: LayoutDashboard },
@@ -23,6 +25,51 @@ const PROJECT_VIEWS = [
   { key: 'settings', label: 'Settings', icon: Settings },
 ] as const;
 
+function ProjectSubNav({ projectId, path, currentTab }: { projectId: string; path: string; currentTab: string }) {
+  const router = useRouter();
+  const { canEditProject, isLoading } = useProjectPermissions(projectId);
+
+  const visibleViews = PROJECT_VIEWS.filter(v => {
+    if (v.key === 'settings') return isLoading || canEditProject;
+    return true;
+  });
+
+  return (
+    <>
+      {visibleViews.map((v) => {
+        const base = `/app/projects/${projectId}`;
+        const onProjectRoot = path === base;
+        let href: string;
+        let isActive: boolean;
+        if (v.key === 'home') {
+          href = base;
+          isActive = onProjectRoot && currentTab !== 'settings';
+        } else if (v.key === 'settings') {
+          href = `${base}?tab=settings`;
+          isActive = onProjectRoot && currentTab === 'settings';
+        } else {
+          href = `${base}/${v.key}`;
+          isActive = path.startsWith(`${base}/${v.key}`);
+        }
+        return (
+          <button
+            key={v.key}
+            onClick={() => router.push(href)}
+            className={`flex w-full items-center gap-1.5 rounded pl-6 pr-3 py-[3px] text-[12px] transition-colors ${
+              isActive
+                ? 'bg-[rgba(91,106,240,0.22)] text-white'
+                : 'text-white/50 hover:bg-white/5 hover:text-white'
+            }`}
+          >
+            <v.icon size={12} className="shrink-0" />
+            {v.label}
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
 function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
   teamId: string;
   teamName: string;
@@ -34,7 +81,8 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get('tab') ?? '';
   const [open, setOpen] = useState(false);
-  const { data } = useTeamProjects(open ? teamId : '');
+  const { data: allProjects } = useProjects({ limit: 100 });
+  const projects = (allProjects?.items ?? []).filter((p) => p.team.id === teamId);
 
   return (
     <div>
@@ -53,7 +101,7 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
 
       {open && (
         <div className="pl-4">
-          {(data?.items ?? []).map((project) => (
+          {projects.map((project) => (
             <div key={project.id}>
               <button
                 onClick={() => router.push(`/app/projects/${project.id}`)}
@@ -69,36 +117,13 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
                 <span className="truncate">{project.name}</span>
               </button>
 
-              {currentProjectId === project.id && PROJECT_VIEWS.map((v) => {
-                const base = `/app/projects/${project.id}`;
-                const onProjectRoot = path === base;
-                let href: string;
-                let isActive: boolean;
-                if (v.key === 'home') {
-                  href = base;
-                  isActive = onProjectRoot && currentTab !== 'settings';
-                } else if (v.key === 'settings') {
-                  href = `${base}?tab=settings`;
-                  isActive = onProjectRoot && currentTab === 'settings';
-                } else {
-                  href = `${base}/${v.key}`;
-                  isActive = path.startsWith(`${base}/${v.key}`);
-                }
-                return (
-                  <button
-                    key={v.key}
-                    onClick={() => router.push(href)}
-                    className={`flex w-full items-center gap-1.5 rounded pl-6 pr-3 py-[3px] text-[12px] transition-colors ${
-                      isActive
-                        ? 'bg-[rgba(91,106,240,0.22)] text-white'
-                        : 'text-white/50 hover:bg-white/5 hover:text-white'
-                    }`}
-                  >
-                    <v.icon size={12} className="shrink-0" />
-                    {v.label}
-                  </button>
-                );
-              })}
+              {currentProjectId === project.id && (
+                <ProjectSubNav
+                  projectId={project.id}
+                  path={path}
+                  currentTab={currentTab}
+                />
+              )}
             </div>
           ))}
         </div>

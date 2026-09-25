@@ -6,6 +6,7 @@ import { useProject } from '@/features/projects/hooks';
 import { OverviewTab, MembersTab, SettingsTab } from '@/features/projects/ui/ProjectTabs';
 import { IntegrationsTab } from '@/features/integrations/ui/IntegrationsTab';
 import { ProjectActivityFeed } from '@/features/activity/ui/ProjectActivityFeed';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 
 const TABS = ['Overview', 'Members', 'Settings', 'Integrations', 'Activity'] as const;
 type Tab = typeof TABS[number];
@@ -15,9 +16,15 @@ export default function ProjectDetailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: project, isLoading } = useProject(projectId);
+  const { canEditProject, isLoading: permsLoading } = useProjectPermissions(projectId);
+
+  const visibleTabs = TABS.filter(t => {
+    if (t === 'Settings' || t === 'Integrations') return permsLoading || canEditProject;
+    return true;
+  });
 
   const rawTab = searchParams.get('tab') ?? '';
-  const tab: Tab = TABS.find((t) => t.toLowerCase() === rawTab.toLowerCase()) ?? 'Overview';
+  const tab: Tab = visibleTabs.find((t) => t.toLowerCase() === rawTab.toLowerCase()) ?? 'Overview';
 
   const handleTabChange = (t: Tab) => {
     router.replace(`/app/projects/${projectId}?tab=${t.toLowerCase()}`);
@@ -48,7 +55,7 @@ export default function ProjectDetailPage() {
       </div>
 
       <div className="flex border-b border-[#DFE1E6] mb-6">
-        {TABS.map((t) => (
+        {visibleTabs.map((t) => (
           <button
             key={t}
             onClick={() => handleTabChange(t)}

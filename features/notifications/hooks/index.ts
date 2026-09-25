@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as fetchers from '../fetchers';
 
 const KEYS = {
@@ -8,12 +8,13 @@ const KEYS = {
   unread: (userId: string) => ['notifications-unread', userId] as const,
 };
 
-export function useNotifications(userId: string, params?: { is_read?: boolean }) {
+export function useNotifications(userId: string, params?: { is_read?: boolean; limit?: number; offset?: number }) {
   return useQuery({
     queryKey: [...KEYS.list(userId), params],
-    queryFn:  () => fetchers.listNotifications(userId, { limit: 50, ...params }),
+    queryFn:  () => fetchers.listNotifications(userId, { limit: 20, ...params }),
     enabled:  !!userId,
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
   });
 }
 

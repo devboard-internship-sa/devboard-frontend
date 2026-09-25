@@ -17,6 +17,7 @@ export function BoardColumn({
   tickets,
   projectKey,
   draggingId,
+  canManage = true,
   onCardClick,
   onCardDragStart,
   onDrop,
@@ -27,6 +28,7 @@ export function BoardColumn({
   tickets: TicketMinimal[];
   projectKey: string;
   draggingId: string | null;
+  canManage?: boolean;
   onCardClick: (id: string) => void;
   onCardDragStart: (id: string) => void;
   onDrop: (targetStatus: TicketStatus) => void;
@@ -38,12 +40,11 @@ export function BoardColumn({
   return (
     <div
       style={{ width: 268, minWidth: 268, flexShrink: 0, display: 'flex', flexDirection: 'column' }}
-      onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setIsDragOver(true); }}
-      onDragLeave={e => {
-        // only clear if leaving the column entirely (not entering a child)
+      onDragOver={canManage ? e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setIsDragOver(true); } : undefined}
+      onDragLeave={canManage ? e => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsDragOver(false);
-      }}
-      onDrop={e => { e.preventDefault(); setIsDragOver(false); onDrop(status); }}
+      } : undefined}
+      onDrop={canManage ? e => { e.preventDefault(); setIsDragOver(false); onDrop(status); } : undefined}
     >
       {/* Column header */}
       <div className="flex items-center gap-2 mb-3">
@@ -67,6 +68,7 @@ export function BoardColumn({
             ticket={t}
             projectKey={projectKey}
             isDragging={draggingId === t.id}
+            canDrag={canManage}
             onClick={() => onCardClick(t.id)}
             onDragStart={() => onCardDragStart(t.id)}
           />
@@ -77,13 +79,15 @@ export function BoardColumn({
       </div>
 
       {/* Add button */}
-      <button
-        onClick={onAddClick}
-        style={{ borderColor: '#DFE1E6' }}
-        className="mt-3 w-full py-2 rounded border border-dashed bg-transparent text-[#6B778C] text-[12px] flex items-center justify-center gap-1 hover:bg-[#F4F5F7] transition-colors"
-      >
-        <Plus size={12} /> Add issue
-      </button>
+      {canManage && (
+        <button
+          onClick={onAddClick}
+          style={{ borderColor: '#DFE1E6' }}
+          className="mt-3 w-full py-2 rounded border border-dashed bg-transparent text-[#6B778C] text-[12px] flex items-center justify-center gap-1 hover:bg-[#F4F5F7] transition-colors"
+        >
+          <Plus size={12} /> Add issue
+        </button>
+      )}
     </div>
   );
 }

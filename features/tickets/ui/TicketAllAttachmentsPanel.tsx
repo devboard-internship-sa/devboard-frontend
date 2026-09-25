@@ -21,10 +21,12 @@ function FileListItem({
   file,
   entityType,
   entityId,
+  canDelete = true,
 }: {
   file: Attachment;
   entityType: 'ticket' | 'comment';
   entityId: string;
+  canDelete?: boolean;
 }) {
   const [confirmDel, setConfirmDel]         = useState(false);
   const [previewUrl, setPreviewUrl]         = useState<string | null>(null);
@@ -72,7 +74,7 @@ function FileListItem({
 
         <span className="text-[11px] text-[#A5ADBA] shrink-0">{formatBytes(file.file_size_bytes)}</span>
 
-        {confirmDel ? (
+        {canDelete && confirmDel ? (
           <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={() => del(file.id, { onSuccess: () => setConfirmDel(false) })}
@@ -107,13 +109,15 @@ function FileListItem({
             >
               <Download size={11} />
             </button>
-            <button
-              onClick={() => setConfirmDel(true)}
-              className="p-1 rounded text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600]"
-              title="Delete"
-            >
-              <Trash2 size={11} />
-            </button>
+            {canDelete && (
+              <button
+                onClick={() => setConfirmDel(true)}
+                className="p-1 rounded text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600]"
+                title="Delete"
+              >
+                <Trash2 size={11} />
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -129,20 +133,20 @@ function FileListItem({
   );
 }
 
-function CommentFileItems({ comment }: { comment: Comment }) {
+function CommentFileItems({ comment, canDelete }: { comment: Comment; canDelete: boolean }) {
   const { data } = useAttachments('comment', comment.id);
   const files = data?.items ?? [];
   if (files.length === 0) return null;
   return (
     <>
       {files.map(f => (
-        <FileListItem key={f.id} file={f} entityType="comment" entityId={comment.id} />
+        <FileListItem key={f.id} file={f} entityType="comment" entityId={comment.id} canDelete={canDelete} />
       ))}
     </>
   );
 }
 
-export function TicketAllAttachmentsPanel({ ticketId }: { ticketId: string }) {
+export function TicketAllAttachmentsPanel({ ticketId, canManageTickets = true }: { ticketId: string; canManageTickets?: boolean }) {
   const { data: ticketData, isLoading }          = useAttachments('ticket', ticketId);
   const { mutate: upload, isPending: uploading } = useUploadAttachment('ticket', ticketId);
   const { data: commentsData }                   = useComments(ticketId);
@@ -153,7 +157,7 @@ export function TicketAllAttachmentsPanel({ ticketId }: { ticketId: string }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <FileDropzone onFile={upload} uploading={uploading} />
+      {canManageTickets && <FileDropzone onFile={upload} uploading={uploading} />}
 
       {isLoading ? (
         <div className="flex justify-center py-3">
@@ -164,7 +168,7 @@ export function TicketAllAttachmentsPanel({ ticketId }: { ticketId: string }) {
       ) : (
         <div className="flex flex-col">
           {ticketFiles.map(f => (
-            <FileListItem key={f.id} file={f} entityType="ticket" entityId={ticketId} />
+            <FileListItem key={f.id} file={f} entityType="ticket" entityId={ticketId} canDelete={canManageTickets} />
           ))}
 
           {commentsWithFiles.length > 0 && (
@@ -176,7 +180,7 @@ export function TicketAllAttachmentsPanel({ ticketId }: { ticketId: string }) {
                 From comments
               </p>
               {commentsWithFiles.map(c => (
-                <CommentFileItems key={c.id} comment={c} />
+                <CommentFileItems key={c.id} comment={c} canDelete={canManageTickets} />
               ))}
             </>
           )}

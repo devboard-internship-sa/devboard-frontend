@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import * as fetchers from '../fetchers';
 import type {
@@ -24,10 +24,11 @@ function apiError(err: unknown, fallback: string): string {
   return fallback;
 }
 
-export function useTeams() {
+export function useTeams(params?: { limit?: number; offset?: number }) {
   return useQuery({
-    queryKey: ['teams'],
-    queryFn: () => fetchers.listTeams(),
+    queryKey: ['teams', params],
+    queryFn: () => fetchers.listTeams(params?.limit, params?.offset),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -39,19 +40,21 @@ export function useTeam(teamId: string) {
   });
 }
 
-export function useTeamMembers(teamId: string) {
+export function useTeamMembers(teamId: string, params?: { limit?: number; offset?: number }) {
   return useQuery({
-    queryKey: ['team-members', teamId],
-    queryFn: () => fetchers.listMembers(teamId),
+    queryKey: ['team-members', teamId, params],
+    queryFn: () => fetchers.listMembers(teamId, params?.limit, params?.offset),
     enabled: !!teamId,
+    placeholderData: keepPreviousData,
   });
 }
 
-export function useTeamProjects(teamId: string) {
+export function useTeamProjects(teamId: string, params?: { limit?: number; offset?: number }) {
   return useQuery({
-    queryKey: ['team-projects', teamId],
-    queryFn: () => fetchers.listTeamProjects(teamId),
+    queryKey: ['team-projects', teamId, params],
+    queryFn: () => fetchers.listTeamProjects(teamId, params?.limit, params?.offset),
     enabled: !!teamId,
+    placeholderData: keepPreviousData,
   });
 }
 

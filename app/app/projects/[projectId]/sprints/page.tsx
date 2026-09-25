@@ -6,11 +6,13 @@ import { Loader2, Plus } from 'lucide-react';
 
 import { useSprints } from '@/features/sprints/hooks';
 import { useTickets } from '@/features/tickets/hooks';
+import { Pagination } from '@/components/ui/Pagination';
 import { SprintStatusBadge } from '@/features/sprints/ui/SprintStatusBadge';
 import { SprintFormModal } from '@/features/sprints/ui/SprintFormModal';
 import { DeleteSprintModal } from '@/features/sprints/ui/DeleteSprintModal';
 import { StartSprintModal } from '@/features/sprints/ui/StartSprintModal';
 import { CompleteSprintModal } from '@/features/sprints/ui/CompleteSprintModal';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 import type { Sprint } from '@/features/sprints/types';
 
 type ModalKind = 'create' | 'edit' | 'delete' | 'start' | 'complete' | null;
@@ -20,11 +22,15 @@ function fmt(date: string | null | undefined) {
   return new Date(date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
+const LIMIT = 10;
+
 export default function SprintsPage() {
   const { projectId } = useParams<{ projectId: string }>();
+  const [offset, setOffset] = useState(0);
 
-  const { data: sprintsData, isLoading } = useSprints(projectId);
+  const { data: sprintsData, isLoading } = useSprints(projectId, { limit: LIMIT, offset });
   const { data: ticketsData }            = useTickets(projectId);
+  const { canManageSprints }             = useProjectPermissions(projectId);
 
   const [modal, setModal]   = useState<ModalKind>(null);
   const [target, setTarget] = useState<Sprint | null>(null);
@@ -59,12 +65,14 @@ export default function SprintsPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <h1 className="text-[16px] font-semibold text-[#172B4D]">Sprints</h1>
-          <button
-            onClick={() => open('create')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#5B6AF0] text-white text-[13px] font-medium hover:bg-[#4A59DF] transition-colors"
-          >
-            <Plus size={14} /> New sprint
-          </button>
+          {canManageSprints && (
+            <button
+              onClick={() => open('create')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#5B6AF0] text-white text-[13px] font-medium hover:bg-[#4A59DF] transition-colors"
+            >
+              <Plus size={14} /> New sprint
+            </button>
+          )}
         </div>
 
         {/* Table */}
@@ -101,41 +109,56 @@ export default function SprintsPage() {
                     <td className="px-3.5 py-3 text-[12px] text-[#6B778C]">{fmt(s.end_date)}</td>
                     <td className="px-3.5 py-3 text-[12px] text-[#6B778C]">{ticketCount(s.id)}</td>
                     <td className="px-3.5 py-3">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => open('edit', s)}
-                          className="px-2.5 py-1 rounded border border-[#DFE1E6] text-[12px] text-[#172B4D] hover:bg-[#F4F5F7] transition-colors"
-                        >
-                          Edit
-                        </button>
-                        {s.status === 'planned' && (
+                      {canManageSprints && (
+                        <div className="flex items-center gap-1.5">
                           <button
-                            onClick={() => open('start', s)}
-                            className="px-2.5 py-1 rounded bg-[#5B6AF0] text-[12px] font-medium text-white hover:bg-[#4A59DF] transition-colors"
+                            onClick={() => open('edit', s)}
+                            className="px-2.5 py-1 rounded border border-[#DFE1E6] text-[12px] text-[#172B4D] hover:bg-[#F4F5F7] transition-colors"
                           >
-                            Start
+                            Edit
                           </button>
-                        )}
-                        {s.status === 'active' && (
+                          {s.status === 'planned' && (
+                            <button
+                              onClick={() => open('start', s)}
+                              className="px-2.5 py-1 rounded bg-[#5B6AF0] text-[12px] font-medium text-white hover:bg-[#4A59DF] transition-colors"
+                            >
+                              Start
+                            </button>
+                          )}
+                          {s.status === 'active' && (
+                            <button
+                              onClick={() => open('complete', s)}
+                              className="px-2.5 py-1 rounded bg-[#5B6AF0] text-[12px] font-medium text-white hover:bg-[#4A59DF] transition-colors"
+                            >
+                              Complete
+                            </button>
+                          )}
                           <button
-                            onClick={() => open('complete', s)}
-                            className="px-2.5 py-1 rounded bg-[#5B6AF0] text-[12px] font-medium text-white hover:bg-[#4A59DF] transition-colors"
+                            onClick={() => open('delete', s)}
+                            className="px-2.5 py-1 rounded border border-[#FFEBE6] text-[12px] text-[#BF2600] hover:bg-[#FFEBE6] transition-colors"
                           >
-                            Complete
+                            Delete
                           </button>
-                        )}
-                        <button
-                          onClick={() => open('delete', s)}
-                          className="px-2.5 py-1 rounded border border-[#FFEBE6] text-[12px] text-[#BF2600] hover:bg-[#FFEBE6] transition-colors"
-                        >
-                          Delete
-                        </button>
-                      </div>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {sprintsData && sprintsData.total > LIMIT && (
+          <div className="mt-4 flex items-center justify-between">
+            <span className="text-[12px] text-[#6B778C]">
+              {offset + 1}–{Math.min(offset + LIMIT, sprintsData.total)} of {sprintsData.total}
+            </span>
+            <Pagination
+              page={Math.floor(offset / LIMIT) + 1}
+              totalPages={Math.ceil(sprintsData.total / LIMIT)}
+              goToPage={(p) => setOffset((p - 1) * LIMIT)}
+            />
           </div>
         )}
       </div>

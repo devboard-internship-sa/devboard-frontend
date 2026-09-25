@@ -110,4 +110,6 @@ export interface TicketFilters {
   assignee_id?: string;
   sprint_id?: string;
   search?: string;
+  limit?: number;
+  offset?: number;
 }

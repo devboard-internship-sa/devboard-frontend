@@ -23,10 +23,12 @@ export function CommentItem({
   comment,
   ticketId,
   isOwn,
+  canModerate = false,
 }: {
   comment: Comment;
   ticketId: string;
   isOwn: boolean;
+  canModerate?: boolean;
 }) {
   const [hovered, setHovered]     = useState(false);
   const [editing, setEditing]     = useState(false);
@@ -100,8 +102,8 @@ export function CommentItem({
               {comment.content}
             </p>
 
-            {/* Own-comment actions */}
-            {isOwn && hovered && !confirmDel && (
+            {/* Own or moderator actions */}
+            {(isOwn || canModerate) && hovered && !confirmDel && (
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={() => { setEditing(true); setEditVal(comment.content); }}
@@ -120,7 +122,7 @@ export function CommentItem({
               </div>
             )}
 
-            {isOwn && confirmDel && (
+            {(isOwn || canModerate) && confirmDel && (
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-[12px] text-[#6B778C]">Delete?</span>
                 <button

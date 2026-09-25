@@ -23,10 +23,12 @@ export function FileRow({
   file,
   entityType,
   entityId,
+  canDelete = true,
 }: {
   file: Attachment;
   entityType: EntityType;
   entityId: string;
+  canDelete?: boolean;
 }) {
   const [confirmDel, setConfirmDel]           = useState(false);
   const [previewUrl, setPreviewUrl]           = useState<string | null>(null);
@@ -73,16 +75,13 @@ export function FileRow({
           </div>
         </td>
         <td className="px-3 py-2.5 text-[12px] text-[#6B778C] whitespace-nowrap">
-          {file.detected_content_type ?? '—'}
-        </td>
-        <td className="px-3 py-2.5 text-[12px] text-[#6B778C] whitespace-nowrap">
           {formatBytes(file.file_size_bytes)}
         </td>
         <td className="px-3 py-2.5 text-[12px] text-[#6B778C] whitespace-nowrap">
           {formatDate(file.created_at)}
         </td>
         <td className="px-3 py-2.5">
-          {confirmDel ? (
+          {canDelete && confirmDel ? (
             <div className="flex items-center gap-1.5">
               <span className="text-[12px] text-[#6B778C]">Delete?</span>
               <button
@@ -119,13 +118,15 @@ export function FileRow({
               >
                 <Download size={13} />
               </button>
-              <button
-                onClick={() => setConfirmDel(true)}
-                className="p-1.5 rounded text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600] transition-colors"
-                title="Delete"
-              >
-                <Trash2 size={13} />
-              </button>
+              {canDelete && (
+                <button
+                  onClick={() => setConfirmDel(true)}
+                  className="p-1.5 rounded text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600] transition-colors"
+                  title="Delete"
+                >
+                  <Trash2 size={13} />
+                </button>
+              )}
             </div>
           )}
         </td>

@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   listProjects, getProject, createProject, updateProject, deleteProject,
@@ -14,10 +14,11 @@ import type {
 } from '../types';
 // ProjectDetail is the shape returned by getProject (includes file_ids)
 
-export function useProjects() {
+export function useProjects(params?: { limit?: number; offset?: number }) {
   return useQuery({
-    queryKey: ['projects'],
-    queryFn: () => listProjects(),
+    queryKey: ['projects', params],
+    queryFn: () => listProjects(params?.limit, params?.offset),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -67,11 +68,12 @@ export function useDeleteProject(projectId: string) {
   });
 }
 
-export function useProjectMembers(projectId: string) {
+export function useProjectMembers(projectId: string, params?: { limit?: number; offset?: number }) {
   return useQuery({
-    queryKey: ['projects', projectId, 'members'],
-    queryFn: () => listProjectMembers(projectId),
+    queryKey: ['projects', projectId, 'members', params],
+    queryFn: () => listProjectMembers(projectId, params?.limit, params?.offset),
     enabled: !!projectId,
+    placeholderData: keepPreviousData,
   });
 }
 
