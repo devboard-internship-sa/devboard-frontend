@@ -1,7 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+const AUTH_PAGES = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/validate-email',
+  '/resend-validation',
+  '/email-validate',
+];
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // Redirect logged-in users away from auth pages
+  if (AUTH_PAGES.some(p => pathname === p || pathname.startsWith(p + '/'))) {
+    const accessToken = req.cookies.get('access_token')?.value;
+    if (accessToken) {
+      return NextResponse.redirect(new URL('/app/teams', req.url));
+    }
+    return NextResponse.next();
+  }
 
   // All /api/auth/* routes are public (AllowAny) or have their own Next.js
   // route handlers — except password/change which requires IsAuthenticated.
@@ -27,5 +46,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: '/api/:path*',
+  matcher: ['/api/:path*', '/login', '/register', '/forgot-password', '/reset-password', '/validate-email', '/resend-validation', '/email-validate'],
 };
