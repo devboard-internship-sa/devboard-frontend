@@ -4,8 +4,9 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useTeam } from '@/features/teams/hooks';
 import { OverviewTab, MembersTab, ProjectsTab, SettingsTab } from '@/features/teams/ui/TeamTabs';
+import { AttachmentsPanel } from '@/features/attachments/ui/AttachmentsPanel';
 
-const TABS = ['Overview', 'Members', 'Projects', 'Settings'] as const;
+const TABS = ['Overview', 'Members', 'Projects', 'Files', 'Settings'] as const;
 type Tab = typeof TABS[number];
 
 export default function TeamDetailPage() {
@@ -62,6 +63,11 @@ export default function TeamDetailPage() {
       {tab === 'Overview' && <OverviewTab teamId={teamId} memberCount={team.member_count} />}
       {tab === 'Members'  && <MembersTab teamId={teamId} />}
       {tab === 'Projects' && <ProjectsTab teamId={teamId} />}
+      {tab === 'Files'    && (
+        <div className="bg-white rounded-lg border border-[#DFE1E6] p-5">
+          <AttachmentsPanel entityType="team" entityId={teamId} title="Team files" />
+        </div>
+      )}
       {tab === 'Settings' && <SettingsTab teamId={teamId} name={team.name} />}
     </div>
   );

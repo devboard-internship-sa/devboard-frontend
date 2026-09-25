@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Edit2, Trash2, Check, X } from 'lucide-react';
 import { useUpdateComment, useDeleteComment } from '../hooks';
 import type { Comment } from '../types';
+import { AttachmentsPanel } from '@/features/attachments/ui/AttachmentsPanel';
 
 function relativeTime(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -74,7 +75,7 @@ export function CommentItem({
           {edited && <span className="text-[10px] text-[#6B778C] italic">edited</span>}
         </div>
 
-        {/* Content / edit mode */}
+        {/* Content / edit mode / attachments */}
         {editing ? (
           <div className="flex flex-col gap-2">
             <textarea
@@ -144,6 +145,17 @@ export function CommentItem({
                 </button>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Comment attachments */}
+        {comment.file_ids.length > 0 && (
+          <div className="mt-2">
+            <AttachmentsPanel
+              entityType="comment"
+              entityId={comment.id}
+              compact
+            />
           </div>
         )}
       </div>
