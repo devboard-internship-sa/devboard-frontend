@@ -23,7 +23,7 @@ export function MentionMenu({
       u.last_name.toLowerCase().includes(q) ||
       u.username.toLowerCase().includes(q)
     );
-  }).slice(0, 6);
+  });
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -38,11 +38,12 @@ export function MentionMenu({
   return (
     <div
       ref={ref}
-      className="absolute z-50 bottom-full mb-1 left-0 w-64 bg-white border border-[#DFE1E6] rounded-lg shadow-lg overflow-hidden"
+      className="absolute z-50 bottom-full mb-1 left-0 w-64 bg-white border border-[#DFE1E6] rounded-lg shadow-lg flex flex-col"
     >
-      <div className="px-3 py-1.5 border-b border-[#F4F5F7] text-[10px] font-semibold text-[#6B778C] uppercase tracking-wide">
+      <div className="px-3 py-1.5 border-b border-[#F4F5F7] text-[10px] font-semibold text-[#6B778C] uppercase tracking-wide shrink-0">
         Members
       </div>
+      <div className="overflow-y-auto max-h-48">
       {filtered.map(user => (
         <button
           key={user.id}
@@ -61,6 +62,7 @@ export function MentionMenu({
           </div>
         </button>
       ))}
+      </div>
     </div>
   );
 }

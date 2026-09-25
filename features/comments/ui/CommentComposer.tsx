@@ -94,6 +94,19 @@ export function CommentComposer({
           placeholder="Add a comment… (type @ to mention someone)"
           rows={3}
           onKeyDown={e => {
+            if (mentionQuery !== null && e.key === 'Tab') {
+              e.preventDefault();
+              const filtered = members.filter(u => {
+                const q = mentionQuery.toLowerCase();
+                return (
+                  u.first_name.toLowerCase().includes(q) ||
+                  u.last_name.toLowerCase().includes(q) ||
+                  u.username.toLowerCase().includes(q)
+                );
+              });
+              if (filtered.length > 0) handleSelect(filtered[0]);
+              return;
+            }
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit();
           }}
           className="w-full rounded border border-[#DFE1E6] px-3 py-2 text-[13px] text-[#172B4D] placeholder:text-[#A5ADBA] outline-none focus:border-[#5B6AF0] focus:ring-1 focus:ring-[#5B6AF0] resize-none transition-colors"
