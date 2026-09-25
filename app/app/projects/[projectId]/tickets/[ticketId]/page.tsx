@@ -11,6 +11,7 @@ import { TicketDetailChildren } from '@/features/tickets/ui/TicketDetailChildren
 import { DeleteTicketModal } from '@/features/tickets/ui/DeleteTicketModal';
 import { CommentThread } from '@/features/comments/ui/CommentThread';
 import { TicketHistory } from '@/features/activity/ui/TicketHistory';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 
 export default function TicketDetailPage() {
   const { projectId, ticketId } = useParams<{ projectId: string; ticketId: string }>();
@@ -19,6 +20,7 @@ export default function TicketDetailPage() {
   const { data: ticket, isLoading }  = useTicket(ticketId);
   const { data: childrenData }       = useTicketChildren(ticketId);
   const { mutate: deleteTicket }     = useDeleteTicket(projectId);
+  const { canManageTickets }         = useProjectPermissions(projectId);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -57,7 +59,7 @@ export default function TicketDetailPage() {
         >
           {/* Left panel */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <TicketDetailMain ticket={ticket} projectId={projectId} />
+            <TicketDetailMain ticket={ticket} projectId={projectId} canManage={canManageTickets} />
 
             {ticket.type !== 'subtask' && children.length > 0 && (
               <TicketDetailChildren

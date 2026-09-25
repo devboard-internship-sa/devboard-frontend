@@ -28,18 +28,20 @@ export interface ProjectPermissions {
   canModerateComments: boolean;
 }
 
-const ALL_TEAM: Omit<TeamPermissions, 'role' | 'isLoading'> = {
+// While loading, show non-destructive actions optimistically (prevents UI flicker)
+// but keep irreversible destructive actions hidden until the real role is confirmed.
+const LOADING_TEAM: Omit<TeamPermissions, 'role' | 'isLoading'> = {
   canManageMembers: true,
   canEditTeam: true,
-  canDeleteTeam: true,
-  canTransferOwnership: true,
+  canDeleteTeam: false,
+  canTransferOwnership: false,
 };
 
-const ALL_PROJECT: Omit<ProjectPermissions, 'role' | 'isLoading'> = {
+const LOADING_PROJECT: Omit<ProjectPermissions, 'role' | 'isLoading'> = {
   canManageMembers: true,
   canEditProject: true,
-  canDeleteProject: true,
-  canTransferOwnership: true,
+  canDeleteProject: false,
+  canTransferOwnership: false,
   canManageSprints: true,
   canManageTickets: true,
   canManageLabels: true,
@@ -86,7 +88,7 @@ export function useTeamPermissions(teamId: string): TeamPermissions {
   const { data: membersData, isLoading } = useTeamMembers(teamId);
 
   if (!currentUser || isLoading) {
-    return { role: null, isLoading: true, ...ALL_TEAM };
+    return { role: null, isLoading: true, ...LOADING_TEAM };
   }
   if (currentUser.global_role === 'super_admin') {
     return { role: 'owner', isLoading: false, ...ALL_TEAM };
@@ -107,7 +109,7 @@ export function useProjectPermissions(projectId: string): ProjectPermissions {
   const isLoading = !currentUser || projectLoading || projLoading || (!!teamId && teamLoading);
 
   if (isLoading) {
-    return { role: null, isLoading: true, ...ALL_PROJECT };
+    return { role: null, isLoading: true, ...LOADING_PROJECT };
   }
   if (currentUser!.global_role === 'super_admin') {
     return { role: 'owner', isLoading: false, ...ALL_PROJECT };

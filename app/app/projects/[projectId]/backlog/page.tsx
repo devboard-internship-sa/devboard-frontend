@@ -45,8 +45,8 @@ export default function BacklogPage() {
     );
   }
 
-  const createInitial: { status?: TicketStatus; sprint_id?: string } =
-    createFor && createFor !== 'backlog' ? { sprint_id: createFor } : {};
+  const createInitial: { status?: TicketStatus; sprint_id?: string | null } =
+    createFor === 'backlog' ? { sprint_id: null } : { sprint_id: createFor ?? undefined };
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#F4F5F7]">

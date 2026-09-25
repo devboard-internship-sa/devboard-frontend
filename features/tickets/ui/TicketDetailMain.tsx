@@ -11,9 +11,11 @@ import type { Ticket } from '@/features/tickets/types';
 export function TicketDetailMain({
   ticket,
   projectId,
+  canManage = true,
 }: {
   ticket: Ticket;
   projectId: string;
+  canManage?: boolean;
 }) {
   const { mutate: update, isPending } = useUpdateTicket(projectId);
 
@@ -78,13 +80,15 @@ export function TicketDetailMain({
           <h1 className="flex-1 text-[18px] font-semibold text-[#172B4D] leading-snug">
             {ticket.title}
           </h1>
-          <button
-            onClick={() => { setTitleVal(ticket.title); setEditTitle(true); }}
-            className="opacity-0 group-hover:opacity-100 p-1 rounded text-[#6B778C] hover:bg-[#F4F5F7] transition-all mt-0.5 shrink-0"
-            title="Edit title"
-          >
-            <Edit2 size={13} />
-          </button>
+          {canManage && (
+            <button
+              onClick={() => { setTitleVal(ticket.title); setEditTitle(true); }}
+              className="opacity-0 group-hover:opacity-100 p-1 rounded text-[#6B778C] hover:bg-[#F4F5F7] transition-all mt-0.5 shrink-0"
+              title="Edit title"
+            >
+              <Edit2 size={13} />
+            </button>
+          )}
         </div>
       )}
 
@@ -127,14 +131,14 @@ export function TicketDetailMain({
           </div>
         ) : (
           <div
-            onClick={() => { setDescVal(ticket.description ?? ''); setEditDesc(true); }}
-            onMouseEnter={e => (e.currentTarget.style.borderColor = '#DFE1E6')}
-            onMouseLeave={e => (e.currentTarget.style.borderColor = 'transparent')}
+            onClick={canManage ? () => { setDescVal(ticket.description ?? ''); setEditDesc(true); } : undefined}
+            onMouseEnter={canManage ? e => (e.currentTarget.style.borderColor = '#DFE1E6') : undefined}
+            onMouseLeave={canManage ? e => (e.currentTarget.style.borderColor = 'transparent') : undefined}
             style={{ borderColor: 'transparent' }}
-            className="min-h-[60px] px-3 py-2.5 rounded border cursor-text text-[13px] leading-relaxed transition-colors"
+            className={`min-h-[60px] px-3 py-2.5 rounded border text-[13px] leading-relaxed transition-colors ${canManage ? 'cursor-text' : ''}`}
           >
             <span style={{ color: ticket.description ? '#172B4D' : '#6B778C' }}>
-              {ticket.description || 'Add a description…'}
+              {ticket.description || (canManage ? 'Add a description…' : 'No description.')}
             </span>
           </div>
         )}

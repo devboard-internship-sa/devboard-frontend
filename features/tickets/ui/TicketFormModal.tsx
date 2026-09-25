@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useCreateTicket, useUpdateTicket, useTickets } from '../hooks';
 import { useSprints } from '@/features/sprints/hooks';
@@ -38,7 +38,8 @@ function Field({ label, required, error, children }: {
 export function TicketFormModal({ projectId, ticket, initial, onClose }: {
   projectId: string;
   ticket?: Ticket;
-  initial?: { status?: TicketStatus; sprint_id?: string };
+  // sprint_id: string = pre-select that sprint; null = explicitly backlog (no auto-select); undefined = auto-select active sprint
+  initial?: { status?: TicketStatus; sprint_id?: string | null };
   onClose: () => void;
 }) {
   const isEdit = !!ticket;
@@ -61,6 +62,15 @@ export function TicketFormModal({ projectId, ticket, initial, onClose }: {
   const { data: ticketsData }  = useTickets(projectId);
 
   const sprints = sprintsData?.items ?? [];
+  const activeSprint = sprints.find(s => s.status === 'active');
+
+  // Auto-select active sprint only when no explicit sprint context was provided (sprint_id === undefined)
+  // sprint_id === null means "explicitly backlog"; sprint_id === string means "pre-selected sprint"
+  useEffect(() => {
+    if (!isEdit && initial?.sprint_id === undefined && activeSprint && !sprintId) {
+      setSprintId(activeSprint.id);
+    }
+  }, [activeSprint?.id]);
   const labels  = labelsData?.items  ?? [];
   const members = membersData?.items ?? [];
   // Exclude subtasks (can't be parents) and the ticket being edited
