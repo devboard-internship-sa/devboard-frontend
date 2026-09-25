@@ -10,6 +10,7 @@ import { TicketDetailSidebar } from '@/features/tickets/ui/TicketDetailSidebar';
 import { TicketDetailChildren } from '@/features/tickets/ui/TicketDetailChildren';
 import { DeleteTicketModal } from '@/features/tickets/ui/DeleteTicketModal';
 import { CommentThread } from '@/features/comments/ui/CommentThread';
+import { TicketHistory } from '@/features/activity/ui/TicketHistory';
 
 export default function TicketDetailPage() {
   const { projectId, ticketId } = useParams<{ projectId: string; ticketId: string }>();
@@ -69,6 +70,8 @@ export default function TicketDetailPage() {
             <div className="bg-white rounded-lg border border-[#DFE1E6] p-5">
               <CommentThread ticketId={ticket.id} projectId={projectId} />
             </div>
+
+            <TicketHistory ticketId={ticket.id} />
           </div>
 
           {/* Right sidebar */}

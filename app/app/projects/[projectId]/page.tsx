@@ -5,8 +5,9 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useProject } from '@/features/projects/hooks';
 import { OverviewTab, MembersTab, SettingsTab } from '@/features/projects/ui/ProjectTabs';
 import { IntegrationsTab } from '@/features/integrations/ui/IntegrationsTab';
+import { ProjectActivityFeed } from '@/features/activity/ui/ProjectActivityFeed';
 
-const TABS = ['Overview', 'Members', 'Settings', 'Integrations'] as const;
+const TABS = ['Overview', 'Members', 'Settings', 'Integrations', 'Activity'] as const;
 type Tab = typeof TABS[number];
 
 export default function ProjectDetailPage() {
@@ -64,6 +65,7 @@ export default function ProjectDetailPage() {
       {tab === 'Members'       && <MembersTab projectId={projectId} />}
       {tab === 'Settings'      && <SettingsTab projectId={projectId} name={project.name} projectKey={project.key} description={project.description} />}
       {tab === 'Integrations'  && <IntegrationsTab projectId={projectId} />}
+      {tab === 'Activity'      && <ProjectActivityFeed projectId={projectId} />}
     </div>
   );
 }
