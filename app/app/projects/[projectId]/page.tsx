@@ -4,8 +4,9 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useProject } from '@/features/projects/hooks';
 import { OverviewTab, MembersTab, SettingsTab } from '@/features/projects/ui/ProjectTabs';
+import { IntegrationsTab } from '@/features/integrations/ui/IntegrationsTab';
 
-const TABS = ['Overview', 'Members', 'Settings'] as const;
+const TABS = ['Overview', 'Members', 'Settings', 'Integrations'] as const;
 type Tab = typeof TABS[number];
 
 export default function ProjectDetailPage() {
@@ -59,9 +60,10 @@ export default function ProjectDetailPage() {
         ))}
       </div>
 
-      {tab === 'Overview' && <OverviewTab projectId={projectId} />}
-      {tab === 'Members'  && <MembersTab projectId={projectId} />}
-      {tab === 'Settings' && <SettingsTab projectId={projectId} name={project.name} projectKey={project.key} description={project.description} />}
+      {tab === 'Overview'      && <OverviewTab projectId={projectId} />}
+      {tab === 'Members'       && <MembersTab projectId={projectId} />}
+      {tab === 'Settings'      && <SettingsTab projectId={projectId} name={project.name} projectKey={project.key} description={project.description} />}
+      {tab === 'Integrations'  && <IntegrationsTab projectId={projectId} />}
     </div>
   );
 }
