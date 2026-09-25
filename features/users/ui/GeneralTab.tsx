@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useUpdateUser } from '@/features/users/hooks';
 import type { UserDetail } from '@/features/users/types';
+import { ProfilePictureUpload } from '@/features/attachments/ui/ProfilePictureUpload';
 
 export function GeneralTab({ userId, user }: { userId: string; user: UserDetail }) {
   const [firstName, setFirstName] = useState(user.first_name);
@@ -34,12 +35,7 @@ export function GeneralTab({ userId, user }: { userId: string; user: UserDetail 
       {/* Avatar card */}
       <div className="bg-white rounded-lg border border-[#DFE1E6] p-6">
         <h3 className="text-[15px] font-semibold text-[#172B4D] mb-4">Profile photo</h3>
-        <div className="flex items-center gap-5">
-          <div className="w-16 h-16 rounded-full bg-[#5B6AF0] flex items-center justify-center text-white text-[20px] font-bold shrink-0">
-            {initials}
-          </div>
-          <p className="text-[13px] text-[#6B778C]">Photo upload is not available yet.</p>
-        </div>
+        <ProfilePictureUpload userId={userId} initials={initials} />
       </div>
 
       {/* Info card */}

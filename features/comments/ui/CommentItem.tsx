@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Edit2, Trash2, Check, X } from 'lucide-react';
 import { useUpdateComment, useDeleteComment } from '../hooks';
 import type { Comment } from '../types';
+import { AttachmentsPanel } from '@/features/attachments/ui/AttachmentsPanel';
+import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 
 function relativeTime(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -15,14 +17,6 @@ function relativeTime(iso: string): string {
   const d = Math.floor(h / 24);
   if (d < 30) return `${d}d ago`;
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function Avatar({ user }: { user: { first_name: string; last_name: string } }) {
-  return (
-    <div className="w-7 h-7 rounded-full bg-[#5B6AF0] flex items-center justify-center text-white text-[10px] font-bold shrink-0">
-      {user.first_name[0]}{user.last_name[0]}
-    </div>
-  );
 }
 
 export function CommentItem({
@@ -62,7 +56,7 @@ export function CommentItem({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => { setHovered(false); setConfirmDel(false); }}
     >
-      <Avatar user={comment.author} />
+      <UserAvatar user={comment.author} size="sm" />
 
       <div className="flex-1 min-w-0">
         {/* Author + time */}
@@ -74,7 +68,7 @@ export function CommentItem({
           {edited && <span className="text-[10px] text-[#6B778C] italic">edited</span>}
         </div>
 
-        {/* Content / edit mode */}
+        {/* Content / edit mode / attachments */}
         {editing ? (
           <div className="flex flex-col gap-2">
             <textarea
@@ -144,6 +138,18 @@ export function CommentItem({
                 </button>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Comment attachments — read-only, no dropzone */}
+        {comment.file_ids.length > 0 && (
+          <div className="mt-2">
+            <AttachmentsPanel
+              entityType="comment"
+              entityId={comment.id}
+              compact
+              readOnly
+            />
           </div>
         )}
       </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Loader2 } from 'lucide-react';
+import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 import { useTeamMembers, useTeamProjects } from '@/features/teams/hooks';
 import type { TeamMember, ProjectInTeam } from '@/features/teams/types';
 import {
@@ -77,9 +78,7 @@ export function MembersTab({ teamId }: { teamId: string }) {
                 <tr key={m.id} className="border-b border-[#DFE1E6] last:border-0">
                   <td className="px-3.5 py-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-[#5B6AF0] flex items-center justify-center text-[10px] font-bold text-white shrink-0">
-                        {(m.user.first_name[0] ?? '') + (m.user.last_name[0] ?? '')}
-                      </div>
+                      <UserAvatar user={m.user} size="sm" />
                       <span className="font-medium text-[13px] text-[#172B4D]">{m.user.first_name} {m.user.last_name}</span>
                     </div>
                   </td>

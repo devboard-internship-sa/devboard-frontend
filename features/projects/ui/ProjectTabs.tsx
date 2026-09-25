@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Plus, Loader2 } from 'lucide-react';
 import { useProjectMembers } from '@/features/projects/hooks';
 import type { ProjectMember } from '@/features/projects/types';
+import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 import {
   AddMemberModal, EditRoleModal, RemoveMemberModal,
   EditProjectModal, TransferOwnershipModal, DeleteProjectModal,
@@ -29,9 +30,7 @@ export function OverviewTab({ projectId }: { projectId: string }) {
         ) : (
           (members?.items ?? []).slice(0, 6).map((m) => (
             <div key={m.id} className="flex items-center gap-2 py-2 border-b border-[#F4F5F7] last:border-0">
-              <div className="w-6 h-6 rounded-full bg-[#5B6AF0] flex items-center justify-center text-[9px] font-bold text-white shrink-0">
-                {(m.user.first_name[0] ?? '') + (m.user.last_name[0] ?? '')}
-              </div>
+              <UserAvatar user={m.user} size="xs" />
               <span className="text-[13px] font-medium text-[#172B4D] flex-1 truncate">{m.user.first_name} {m.user.last_name}</span>
               <span className="text-[11px] text-[#6B778C] capitalize">{m.role}</span>
             </div>
@@ -73,9 +72,7 @@ export function MembersTab({ projectId }: { projectId: string }) {
                 <tr key={m.id} className="border-b border-[#DFE1E6] last:border-0">
                   <td className="px-3.5 py-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-[#5B6AF0] flex items-center justify-center text-[10px] font-bold text-white shrink-0">
-                        {(m.user.first_name[0] ?? '') + (m.user.last_name[0] ?? '')}
-                      </div>
+                      <UserAvatar user={m.user} size="sm" />
                       <span className="font-medium text-[13px] text-[#172B4D]">{m.user.first_name} {m.user.last_name}</span>
                     </div>
                   </td>
