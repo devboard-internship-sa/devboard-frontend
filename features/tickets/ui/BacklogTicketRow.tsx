@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { TicketTypeIcon } from './TicketTypeBadge';
 import { TicketStatusBadge } from './TicketStatusBadge';
 import { TicketPriorityBadge } from './TicketPriorityBadge';
+import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 import type { Ticket } from '../types';
 
 export function BacklogTicketRow({
@@ -31,16 +32,10 @@ export function BacklogTicketRow({
       <span className="text-[11px] font-mono text-[#5B6AF0] shrink-0">{ticketKey}</span>
       <span className="flex-1 text-[13px] text-[#172B4D] truncate">{ticket.title}</span>
       <TicketStatusBadge status={ticket.status} />
-      {ticket.assignee ? (
-        <div
-          title={`${ticket.assignee.first_name} ${ticket.assignee.last_name}`}
-          className="w-6 h-6 rounded-full bg-[#5B6AF0] flex items-center justify-center text-white text-[9px] font-semibold shrink-0"
-        >
-          {ticket.assignee.first_name[0]}{ticket.assignee.last_name[0]}
-        </div>
-      ) : (
-        <div className="w-6 h-6 shrink-0" />
-      )}
+      {ticket.assignee
+        ? <UserAvatar user={ticket.assignee} size="xs" />
+        : <div className="w-5 h-5 shrink-0" />
+      }
     </div>
   );
 }

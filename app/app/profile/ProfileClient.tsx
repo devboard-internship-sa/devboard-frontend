@@ -6,6 +6,7 @@ import { useUser } from '@/features/users/hooks';
 import { GeneralTab }      from '@/features/users/ui/GeneralTab';
 import { SecurityTab }     from '@/features/users/ui/SecurityTab';
 import { IntegrationsTab } from '@/features/users/ui/IntegrationsTab';
+import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 
 const TABS = ['General', 'Security', 'Integrations'] as const;
 type Tab = typeof TABS[number];
@@ -39,9 +40,7 @@ export function ProfileClient({ userId }: { userId: string }) {
   return (
     <div className="flex-1 overflow-y-auto p-8">
       <div className="flex items-center gap-3.5 mb-5">
-        <div className="w-12 h-12 rounded-full bg-[#5B6AF0] flex items-center justify-center text-white text-[16px] font-bold shrink-0">
-          {`${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}`.toUpperCase() || '?'}
-        </div>
+        <UserAvatar user={user} size="lg" />
         <div>
           <h1 className="text-[22px] font-semibold text-[#172B4D]">{user.first_name} {user.last_name}</h1>
           <p className="text-[13px] text-[#6B778C]">{user.email}</p>

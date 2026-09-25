@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { Sidebar } from '@/components/app/Sidebar';
 import { Header }  from '@/components/app/Header';
+import { FirstPhotoPrompt } from '@/features/attachments/ui/FirstPhotoPrompt';
 import type { UserInfo } from '@/features/auth/types';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </main>
       </div>
+      <FirstPhotoPrompt />
     </div>
   );
 }

@@ -2,8 +2,8 @@
 
 import { useRef } from 'react';
 import { Camera, Loader2 } from 'lucide-react';
-import { useAttachments, useUploadAttachment } from '../hooks';
-import { useDownloadAttachment } from '../hooks';
+import { useAttachments, useUploadAttachment, useDownloadAttachment } from '../hooks';
+import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -15,11 +15,18 @@ export function ProfilePictureUpload({
   initials: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { data }                                = useAttachments('user', userId);
-  const { mutate: upload, isPending: uploading } = useUploadAttachment('user', userId);
+  const { data }                                  = useAttachments('user', userId);
+  const { mutate: upload, isPending: uploading }  = useUploadAttachment('user', userId);
   const { mutate: getUrl, isPending: loadingUrl } = useDownloadAttachment();
 
   const latestFile = data?.items[0] ?? null;
+
+  // Build a synthetic user object so UserAvatar can show the picture
+  const avatarUser = {
+    first_name: initials[0] ?? '',
+    last_name:  initials[1] ?? '',
+    profile_picture: latestFile?.id ?? null,
+  };
 
   function handleFile(file: File) {
     if (file.size > MAX_BYTES) { alert('Max file size is 5 MB.'); return; }
@@ -30,23 +37,11 @@ export function ProfilePictureUpload({
     <div className="flex items-center gap-5">
       {/* Avatar with camera overlay */}
       <div
-        className="relative w-16 h-16 rounded-full overflow-hidden cursor-pointer group shrink-0"
+        className="relative rounded-full overflow-hidden cursor-pointer group shrink-0"
         onClick={() => !uploading && inputRef.current?.click()}
         title="Change profile photo"
       >
-        {latestFile ? (
-          <img
-            src={`/api/attachments/${latestFile.id}/download/?inline=true`}
-            alt="Profile"
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <div className="w-full h-full bg-[#5B6AF0] flex items-center justify-center text-white text-[20px] font-bold">
-            {initials}
-          </div>
-        )}
-
-        {/* Overlay */}
+        <UserAvatar user={avatarUser} size="lg" />
         <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
           {uploading
             ? <Loader2 size={18} className="text-white animate-spin" />

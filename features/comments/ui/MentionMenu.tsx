@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { UserMinimal } from '@/features/teams/types';
+import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 
 export function MentionMenu({
   members,
@@ -51,9 +52,7 @@ export function MentionMenu({
           onMouseDown={e => { e.preventDefault(); onSelect(user); }}
           className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#F4F5F7] transition-colors text-left"
         >
-          <div className="w-6 h-6 rounded-full bg-[#5B6AF0] flex items-center justify-center text-white text-[9px] font-bold shrink-0">
-            {user.first_name[0]}{user.last_name[0]}
-          </div>
+          <UserAvatar user={user} size="xs" />
           <div className="min-w-0">
             <p className="text-[12px] font-medium text-[#172B4D] truncate">
               {user.first_name} {user.last_name}

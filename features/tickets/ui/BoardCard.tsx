@@ -3,6 +3,7 @@
 import { LabelPill } from '@/features/labels/ui/LabelPill';
 import { TicketTypeIcon } from './TicketTypeBadge';
 import { TicketPriorityBadge } from './TicketPriorityBadge';
+import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 import type { TicketMinimal } from '../types';
 
 export function BoardCard({
@@ -53,12 +54,7 @@ export function BoardCard({
             </span>
           )}
           {ticket.assignee && (
-            <div
-              title={`${ticket.assignee.first_name} ${ticket.assignee.last_name}`}
-              className="w-5 h-5 rounded-full bg-[#5B6AF0] flex items-center justify-center text-white text-[9px] font-semibold shrink-0"
-            >
-              {ticket.assignee.first_name[0]}{ticket.assignee.last_name[0]}
-            </div>
+            <UserAvatar user={ticket.assignee} size="xs" />
           )}
         </div>
       </div>
