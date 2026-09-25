@@ -25,7 +25,7 @@ export function FileTable({
       <table className="w-full border-collapse">
         <thead>
           <tr className="bg-[#FAFBFC] border-b border-[#DFE1E6]">
-            {['Name', 'Type', 'Size', 'Uploaded', ''].map((h, i) => (
+            {['Name', 'Size', 'Uploaded', ''].map((h, i) => (
               <th
                 key={i}
                 className="px-3 py-2 text-left text-[11px] font-semibold text-[#6B778C] uppercase tracking-wide"

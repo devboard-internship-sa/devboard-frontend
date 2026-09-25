@@ -8,7 +8,8 @@ import {
   Kanban, AlignLeft, Zap, Layers, Tag, BarChart2, Settings,
   LogOut, Paperclip, LayoutDashboard,
 } from 'lucide-react';
-import { useTeams, useTeamProjects } from '@/features/teams/hooks';
+import { useTeams } from '@/features/teams/hooks';
+import { useProjects } from '@/features/projects/hooks';
 import { useLogout } from '@/features/auth/hooks';
 import { useProjectPermissions } from '@/features/permissions/hooks';
 
@@ -80,7 +81,8 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get('tab') ?? '';
   const [open, setOpen] = useState(false);
-  const { data } = useTeamProjects(open ? teamId : '');
+  const { data: allProjects } = useProjects({ limit: 100 });
+  const projects = (allProjects?.items ?? []).filter((p) => p.team.id === teamId);
 
   return (
     <div>
@@ -99,7 +101,7 @@ function TeamRow({ teamId, teamName, badge, currentProjectId, path }: {
 
       {open && (
         <div className="pl-4">
-          {(data?.items ?? []).map((project) => (
+          {projects.map((project) => (
             <div key={project.id}>
               <button
                 onClick={() => router.push(`/app/projects/${project.id}`)}

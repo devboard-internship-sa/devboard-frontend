@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Loader2 } from 'lucide-react';
 import { UserAvatar } from '@/features/shared/ui/UserAvatar';
-import { useTeamMembers, useTeamProjects } from '@/features/teams/hooks';
+import { useTeamMembers } from '@/features/teams/hooks';
+import { useProjects } from '@/features/projects/hooks';
 import { Pagination } from '@/components/ui/Pagination';
 import type { TeamMember, ProjectInTeam } from '@/features/teams/types';
 import {
@@ -14,7 +15,8 @@ import {
 import { useTeamPermissions } from '@/features/permissions/hooks';
 
 export function OverviewTab({ teamId, memberCount }: { teamId: string; memberCount: number }) {
-  const { data: projects } = useTeamProjects(teamId);
+  const { data: allProjects } = useProjects({ limit: 100 });
+  const projects = (allProjects?.items ?? []).filter((p) => p.team.id === teamId);
   const router = useRouter();
 
   return (
@@ -23,7 +25,7 @@ export function OverviewTab({ teamId, memberCount }: { teamId: string; memberCou
         <div className="font-semibold text-[#172B4D] mb-3">At a glance</div>
         {[
           { label: 'Members', value: memberCount },
-          { label: 'Projects', value: projects?.total ?? '—' },
+          { label: 'Projects', value: projects.length },
         ].map((s, i) => (
           <div key={s.label} className={`flex justify-between py-2.5 ${i === 0 ? 'border-b border-[#F4F5F7]' : ''}`}>
             <span className="text-[#6B778C] text-sm">{s.label}</span>
@@ -34,10 +36,10 @@ export function OverviewTab({ teamId, memberCount }: { teamId: string; memberCou
 
       <div className="bg-white rounded-lg border border-[#DFE1E6] p-5">
         <div className="font-semibold text-[#172B4D] mb-3">Projects</div>
-        {(projects?.items ?? []).length === 0 ? (
+        {projects.length === 0 ? (
           <p className="text-sm text-[#6B778C]">No projects yet.</p>
         ) : (
-          (projects?.items ?? []).map((p) => (
+          projects.map((p) => (
             <div key={p.id} onClick={() => router.push(`/app/projects/${p.id}`)} className="flex items-center gap-2 py-2 border-b border-[#F4F5F7] last:border-0 cursor-pointer hover:bg-[#F4F5F7] -mx-2 px-2 rounded">
               <span className="bg-[#DEEBFF] text-[#0052CC] rounded px-1.5 py-0.5 text-[10px] font-bold">{p.key}</span>
               <span className="flex-1 text-[13px] font-medium text-[#172B4D] truncate">{p.name}</span>
@@ -127,43 +129,26 @@ export function MembersTab({ teamId }: { teamId: string }) {
   );
 }
 
-const PROJECTS_LIMIT = 20;
-
 export function ProjectsTab({ teamId }: { teamId: string }) {
-  const [offset, setOffset] = useState(0);
-  const { data, isLoading } = useTeamProjects(teamId, { limit: PROJECTS_LIMIT, offset });
+  const { data: allProjects, isLoading } = useProjects({ limit: 100 });
+  const projects = (allProjects?.items ?? []).filter((p) => p.team.id === teamId);
   const router = useRouter();
 
   if (isLoading) return <div className="flex justify-center py-10"><Loader2 size={24} className="animate-spin text-[#5B6AF0]" /></div>;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {(data?.items ?? []).map((p: ProjectInTeam) => (
-          <div key={p.id} onClick={() => router.push(`/app/projects/${p.id}`)} className="bg-white rounded-lg border border-[#DFE1E6] p-4 cursor-pointer hover:shadow-md transition-shadow">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#DEEBFF] text-[#0052CC] rounded px-1.5 py-0.5 text-[11px] font-bold">{p.key}</span>
-              <span className="font-semibold text-[#172B4D] text-[13px] truncate">{p.name}</span>
-            </div>
-            <p className="text-[13px] text-[#6B778C] line-clamp-2">{p.description}</p>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {projects.map((p: ProjectInTeam) => (
+        <div key={p.id} onClick={() => router.push(`/app/projects/${p.id}`)} className="bg-white rounded-lg border border-[#DFE1E6] p-4 cursor-pointer hover:shadow-md transition-shadow">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="bg-[#DEEBFF] text-[#0052CC] rounded px-1.5 py-0.5 text-[11px] font-bold">{p.key}</span>
+            <span className="font-semibold text-[#172B4D] text-[13px] truncate">{p.name}</span>
           </div>
-        ))}
-        {(data?.items ?? []).length === 0 && (
-          <p className="text-sm text-[#6B778C] col-span-full">No projects in this team yet.</p>
-        )}
-      </div>
-
-      {data && data.total > PROJECTS_LIMIT && (
-        <div className="flex items-center justify-between">
-          <span className="text-[12px] text-[#6B778C]">
-            {offset + 1}–{Math.min(offset + PROJECTS_LIMIT, data.total)} of {data.total} projects
-          </span>
-          <Pagination
-            page={Math.floor(offset / PROJECTS_LIMIT) + 1}
-            totalPages={Math.ceil(data.total / PROJECTS_LIMIT)}
-            goToPage={(p) => setOffset((p - 1) * PROJECTS_LIMIT)}
-          />
+          <p className="text-[13px] text-[#6B778C] line-clamp-2">{p.description}</p>
         </div>
+      ))}
+      {projects.length === 0 && (
+        <p className="text-sm text-[#6B778C] col-span-full">No projects in this team yet.</p>
       )}
     </div>
   );

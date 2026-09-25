@@ -75,9 +75,6 @@ export function FileRow({
           </div>
         </td>
         <td className="px-3 py-2.5 text-[12px] text-[#6B778C] whitespace-nowrap">
-          {file.detected_content_type ?? '—'}
-        </td>
-        <td className="px-3 py-2.5 text-[12px] text-[#6B778C] whitespace-nowrap">
           {formatBytes(file.file_size_bytes)}
         </td>
         <td className="px-3 py-2.5 text-[12px] text-[#6B778C] whitespace-nowrap">
