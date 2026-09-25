@@ -1,10 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Bell } from 'lucide-react';
 import type { UserInfo } from '@/features/auth/types';
 import { useAttachments } from '@/features/attachments/hooks';
 import { UserAvatar } from '@/features/shared/ui/UserAvatar';
+import { NotificationBell } from '@/features/notifications/ui/NotificationBell';
 
 interface Props {
   user: UserInfo | null;
@@ -29,13 +29,7 @@ export function Header({ user }: Props) {
 
   return (
     <header className="h-12 shrink-0 flex items-center justify-end gap-1 px-4 bg-white border-b border-[#DFE1E6]">
-      <button
-        onClick={() => router.push('/app/notifications')}
-        className="p-2 rounded text-[#6B778C] hover:bg-[#F4F5F7] hover:text-[#172B4D] transition-colors"
-        title="Notifications"
-      >
-        <Bell size={16} />
-      </button>
+      <NotificationBell />
 
       <button
         onClick={() => router.push('/app/profile')}
