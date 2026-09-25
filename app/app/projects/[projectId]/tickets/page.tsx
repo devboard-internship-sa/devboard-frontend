@@ -8,6 +8,7 @@ import { useTickets } from '@/features/tickets/hooks';
 import { useSprints } from '@/features/sprints/hooks';
 import { useLabels } from '@/features/labels/hooks';
 import { useProjectMembers } from '@/features/projects/hooks';
+import { Pagination } from '@/components/ui/Pagination';
 
 import { TicketFormModal } from '@/features/tickets/ui/TicketFormModal';
 import { DeleteTicketModal } from '@/features/tickets/ui/DeleteTicketModal';
@@ -27,16 +28,18 @@ import type {
 const SELECT =
   'rounded border border-[#DFE1E6] px-2.5 py-1.5 text-[12px] text-[#172B4D] outline-none focus:border-[#5B6AF0] bg-white';
 
+const LIMIT = 20;
+
 export default function TicketsPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const router = useRouter();
-
   const [filters, setFilters]           = useState<TicketFilters>({});
+  const [offset, setOffset]             = useState(0);
   const [createOpen, setCreateOpen]     = useState(false);
   const [editTarget, setEditTarget]     = useState<Ticket | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Ticket | null>(null);
 
-  const { data, isLoading }   = useTickets(projectId, filters);
+  const { data, isLoading }   = useTickets(projectId, { ...filters, limit: LIMIT, offset });
   const { data: sprintsData } = useSprints(projectId);
   const { data: labelsData }  = useLabels(projectId);
   const { data: membersData } = useProjectMembers(projectId);
@@ -53,8 +56,10 @@ export default function TicketsPage() {
       )
     : allTickets;
 
-  const set = <K extends keyof TicketFilters>(key: K, value: TicketFilters[K]) =>
+  const set = <K extends keyof TicketFilters>(key: K, value: TicketFilters[K]) => {
     setFilters(prev => ({ ...prev, [key]: value }));
+    setOffset(0);
+  };
 
   const hasActiveFilters =
     filters.status || filters.type || filters.priority ||
@@ -77,7 +82,7 @@ export default function TicketsPage() {
           <h1 className="text-[20px] font-semibold text-[#172B4D]">Tickets</h1>
           {data && (
             <span className="ml-1 text-[13px] text-[#6B778C]">
-              {tickets.length}{data.total !== tickets.length ? ` of ${data.total}` : ''}
+              {data.total} total
             </span>
           )}
         </div>
@@ -167,7 +172,7 @@ export default function TicketsPage() {
 
         {hasActiveFilters && (
           <button
-            onClick={() => setFilters({})}
+            onClick={() => { setFilters({}); setOffset(0); }}
             className="text-[12px] text-[#5B6AF0] hover:underline ml-1"
           >
             Clear filters
@@ -301,6 +306,20 @@ export default function TicketsPage() {
           </table>
         )}
       </div>
+
+      {/* Pagination */}
+      {data && data.total > LIMIT && (
+        <div className="mt-4 flex items-center justify-between">
+          <span className="text-[12px] text-[#6B778C]">
+            {offset + 1}–{Math.min(offset + LIMIT, data.total)} of {data.total}
+          </span>
+          <Pagination
+            page={Math.floor(offset / LIMIT) + 1}
+            totalPages={Math.ceil(data.total / LIMIT)}
+            goToPage={(p) => setOffset((p - 1) * LIMIT)}
+          />
+        </div>
+      )}
 
       {/* Modals */}
       {createOpen && (

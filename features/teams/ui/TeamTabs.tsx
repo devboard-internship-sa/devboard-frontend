@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Loader2 } from 'lucide-react';
 import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 import { useTeamMembers, useTeamProjects } from '@/features/teams/hooks';
+import { Pagination } from '@/components/ui/Pagination';
 import type { TeamMember, ProjectInTeam } from '@/features/teams/types';
 import {
   EditTeamModal, InviteMemberModal, EditRoleModal,
@@ -47,8 +48,11 @@ export function OverviewTab({ teamId, memberCount }: { teamId: string; memberCou
   );
 }
 
+const MEMBERS_LIMIT = 20;
+
 export function MembersTab({ teamId }: { teamId: string }) {
-  const { data, isLoading } = useTeamMembers(teamId);
+  const [offset, setOffset] = useState(0);
+  const { data, isLoading } = useTeamMembers(teamId, { limit: MEMBERS_LIMIT, offset });
   const [inviteOpen, setInviteOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<TeamMember | null>(null);
   const [removeTarget, setRemoveTarget] = useState<TeamMember | null>(null);
@@ -97,6 +101,19 @@ export function MembersTab({ teamId }: { teamId: string }) {
         )}
       </div>
 
+      {data && data.total > MEMBERS_LIMIT && (
+        <div className="mt-4 flex items-center justify-between">
+          <span className="text-[12px] text-[#6B778C]">
+            {offset + 1}–{Math.min(offset + MEMBERS_LIMIT, data.total)} of {data.total} members
+          </span>
+          <Pagination
+            page={Math.floor(offset / MEMBERS_LIMIT) + 1}
+            totalPages={Math.ceil(data.total / MEMBERS_LIMIT)}
+            goToPage={(p) => setOffset((p - 1) * MEMBERS_LIMIT)}
+          />
+        </div>
+      )}
+
       {inviteOpen && <InviteMemberModal teamId={teamId} onClose={() => setInviteOpen(false)} />}
       {editTarget && <EditRoleModal teamId={teamId} member={editTarget} onClose={() => setEditTarget(null)} />}
       {removeTarget && <RemoveMemberModal teamId={teamId} member={removeTarget} onClose={() => setRemoveTarget(null)} />}
@@ -104,25 +121,43 @@ export function MembersTab({ teamId }: { teamId: string }) {
   );
 }
 
+const PROJECTS_LIMIT = 20;
+
 export function ProjectsTab({ teamId }: { teamId: string }) {
-  const { data, isLoading } = useTeamProjects(teamId);
+  const [offset, setOffset] = useState(0);
+  const { data, isLoading } = useTeamProjects(teamId, { limit: PROJECTS_LIMIT, offset });
   const router = useRouter();
 
   if (isLoading) return <div className="flex justify-center py-10"><Loader2 size={24} className="animate-spin text-[#5B6AF0]" /></div>;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {(data?.items ?? []).map((p: ProjectInTeam) => (
-        <div key={p.id} onClick={() => router.push(`/app/projects/${p.id}`)} className="bg-white rounded-lg border border-[#DFE1E6] p-4 cursor-pointer hover:shadow-md transition-shadow">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="bg-[#DEEBFF] text-[#0052CC] rounded px-1.5 py-0.5 text-[11px] font-bold">{p.key}</span>
-            <span className="font-semibold text-[#172B4D] text-[13px] truncate">{p.name}</span>
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {(data?.items ?? []).map((p: ProjectInTeam) => (
+          <div key={p.id} onClick={() => router.push(`/app/projects/${p.id}`)} className="bg-white rounded-lg border border-[#DFE1E6] p-4 cursor-pointer hover:shadow-md transition-shadow">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="bg-[#DEEBFF] text-[#0052CC] rounded px-1.5 py-0.5 text-[11px] font-bold">{p.key}</span>
+              <span className="font-semibold text-[#172B4D] text-[13px] truncate">{p.name}</span>
+            </div>
+            <p className="text-[13px] text-[#6B778C] line-clamp-2">{p.description}</p>
           </div>
-          <p className="text-[13px] text-[#6B778C] line-clamp-2">{p.description}</p>
+        ))}
+        {(data?.items ?? []).length === 0 && (
+          <p className="text-sm text-[#6B778C] col-span-full">No projects in this team yet.</p>
+        )}
+      </div>
+
+      {data && data.total > PROJECTS_LIMIT && (
+        <div className="flex items-center justify-between">
+          <span className="text-[12px] text-[#6B778C]">
+            {offset + 1}–{Math.min(offset + PROJECTS_LIMIT, data.total)} of {data.total} projects
+          </span>
+          <Pagination
+            page={Math.floor(offset / PROJECTS_LIMIT) + 1}
+            totalPages={Math.ceil(data.total / PROJECTS_LIMIT)}
+            goToPage={(p) => setOffset((p - 1) * PROJECTS_LIMIT)}
+          />
         </div>
-      ))}
-      {(data?.items ?? []).length === 0 && (
-        <p className="text-sm text-[#6B778C] col-span-full">No projects in this team yet.</p>
       )}
     </div>
   );

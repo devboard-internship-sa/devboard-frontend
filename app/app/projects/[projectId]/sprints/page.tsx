@@ -6,6 +6,7 @@ import { Loader2, Plus } from 'lucide-react';
 
 import { useSprints } from '@/features/sprints/hooks';
 import { useTickets } from '@/features/tickets/hooks';
+import { Pagination } from '@/components/ui/Pagination';
 import { SprintStatusBadge } from '@/features/sprints/ui/SprintStatusBadge';
 import { SprintFormModal } from '@/features/sprints/ui/SprintFormModal';
 import { DeleteSprintModal } from '@/features/sprints/ui/DeleteSprintModal';
@@ -20,10 +21,13 @@ function fmt(date: string | null | undefined) {
   return new Date(date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
+const LIMIT = 10;
+
 export default function SprintsPage() {
   const { projectId } = useParams<{ projectId: string }>();
+  const [offset, setOffset] = useState(0);
 
-  const { data: sprintsData, isLoading } = useSprints(projectId);
+  const { data: sprintsData, isLoading } = useSprints(projectId, { limit: LIMIT, offset });
   const { data: ticketsData }            = useTickets(projectId);
 
   const [modal, setModal]   = useState<ModalKind>(null);
@@ -136,6 +140,19 @@ export default function SprintsPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {sprintsData && sprintsData.total > LIMIT && (
+          <div className="mt-4 flex items-center justify-between">
+            <span className="text-[12px] text-[#6B778C]">
+              {offset + 1}–{Math.min(offset + LIMIT, sprintsData.total)} of {sprintsData.total}
+            </span>
+            <Pagination
+              page={Math.floor(offset / LIMIT) + 1}
+              totalPages={Math.ceil(sprintsData.total / LIMIT)}
+              goToPage={(p) => setOffset((p - 1) * LIMIT)}
+            />
           </div>
         )}
       </div>

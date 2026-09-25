@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, FolderOpen } from 'lucide-react';
 import { useProjects, useCreateProject } from '@/features/projects/hooks';
+import { Pagination } from '@/components/ui/Pagination';
 import { useTeams } from '@/features/teams/hooks';
 import type { Project } from '@/features/projects/types';
 
@@ -114,9 +115,12 @@ function CreateProjectModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+const LIMIT = 20;
+
 export default function ProjectsPage() {
   const router = useRouter();
-  const { data, isLoading } = useProjects();
+  const [offset, setOffset] = useState(0);
+  const { data, isLoading } = useProjects({ limit: LIMIT, offset });
   const [createOpen, setCreateOpen] = useState(false);
 
   return (
@@ -155,6 +159,19 @@ export default function ProjectsPage() {
           {(data?.items ?? []).map((p) => (
             <ProjectCard key={p.id} project={p} onClick={() => router.push(`/app/projects/${p.id}`)} />
           ))}
+        </div>
+      )}
+
+      {data && data.total > LIMIT && (
+        <div className="mt-6 flex items-center justify-between">
+          <span className="text-[12px] text-[#6B778C]">
+            {offset + 1}–{Math.min(offset + LIMIT, data.total)} of {data.total} projects
+          </span>
+          <Pagination
+            page={Math.floor(offset / LIMIT) + 1}
+            totalPages={Math.ceil(data.total / LIMIT)}
+            goToPage={(p) => setOffset((p - 1) * LIMIT)}
+          />
         </div>
       )}
 

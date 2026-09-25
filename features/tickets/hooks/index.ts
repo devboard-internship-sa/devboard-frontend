@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import * as fetchers from '../fetchers';
 import type { CreateTicketPayload, TicketFilters, UpdateTicketPayload } from '../types';
@@ -24,6 +24,7 @@ export function useTickets(projectId: string, filters?: TicketFilters) {
     queryKey: [...KEYS.list(projectId), cleanParams],
     queryFn: () => fetchers.listTickets(projectId, cleanParams),
     enabled: !!projectId,
+    placeholderData: keepPreviousData,
   });
 }
 

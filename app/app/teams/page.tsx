@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Users } from 'lucide-react';
 import { useTeams, useCreateTeam } from '@/features/teams/hooks';
+import { Pagination } from '@/components/ui/Pagination';
 import type { TeamListItem } from '@/features/teams/types';
 
 function TeamCard({ team, onClick }: { team: TeamListItem; onClick: () => void }) {
@@ -70,9 +71,12 @@ function CreateTeamModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+const LIMIT = 20;
+
 export default function TeamsPage() {
   const router = useRouter();
-  const { data, isLoading } = useTeams();
+  const [offset, setOffset] = useState(0);
+  const { data, isLoading } = useTeams({ limit: LIMIT, offset });
   const [createOpen, setCreateOpen] = useState(false);
 
   return (
@@ -115,6 +119,19 @@ export default function TeamsPage() {
               onClick={() => router.push(`/app/teams/${team.id}`)}
             />
           ))}
+        </div>
+      )}
+
+      {data && data.total > LIMIT && (
+        <div className="mt-6 flex items-center justify-between">
+          <span className="text-[12px] text-[#6B778C]">
+            {offset + 1}–{Math.min(offset + LIMIT, data.total)} of {data.total} teams
+          </span>
+          <Pagination
+            page={Math.floor(offset / LIMIT) + 1}
+            totalPages={Math.ceil(data.total / LIMIT)}
+            goToPage={(p) => setOffset((p - 1) * LIMIT)}
+          />
         </div>
       )}
 

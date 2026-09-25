@@ -1,9 +1,12 @@
 import { api } from '@/lib/axios';
 import type { CreateSprintPayload, PaginatedSprints, Sprint, UpdateSprintPayload } from '../types';
 
-export async function listSprints(projectId: string): Promise<PaginatedSprints> {
+export async function listSprints(
+  projectId: string,
+  params?: { limit?: number; offset?: number },
+): Promise<PaginatedSprints> {
   const res = await api.get<PaginatedSprints>(`/projects/${projectId}/sprints/`, {
-    params: { limit: 100 },
+    params: { limit: 100, ...params },
   });
   return res.data;
 }

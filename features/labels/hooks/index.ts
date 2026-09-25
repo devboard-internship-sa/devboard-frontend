@@ -1,15 +1,16 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import * as fetchers from '../fetchers';
 import type { CreateLabelPayload, UpdateLabelPayload } from '../types';
 
-export function useLabels(projectId: string) {
+export function useLabels(projectId: string, params?: { limit?: number; offset?: number }) {
   return useQuery({
-    queryKey: ['labels', projectId],
-    queryFn: () => fetchers.listLabels(projectId),
+    queryKey: ['labels', projectId, params],
+    queryFn: () => fetchers.listLabels(projectId, params?.limit, params?.offset),
     enabled: !!projectId,
+    placeholderData: keepPreviousData,
   });
 }
 

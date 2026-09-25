@@ -1,16 +1,17 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import * as fetchers from '../fetchers';
 
 const KEY = (ticketId: string) => ['comments', ticketId] as const;
 
-export function useComments(ticketId: string) {
+export function useComments(ticketId: string, params?: { limit?: number; offset?: number }) {
   return useQuery({
-    queryKey: KEY(ticketId),
-    queryFn: () => fetchers.listComments(ticketId),
+    queryKey: [...KEY(ticketId), params],
+    queryFn: () => fetchers.listComments(ticketId, params),
     enabled: !!ticketId,
+    placeholderData: keepPreviousData,
   });
 }
 

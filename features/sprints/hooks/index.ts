@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   listSprints, getSprint, createSprint, updateSprint, deleteSprint,
@@ -8,11 +8,12 @@ import {
 } from '../fetchers';
 import type { CreateSprintPayload, UpdateSprintPayload } from '../types';
 
-export function useSprints(projectId: string) {
+export function useSprints(projectId: string, params?: { limit?: number; offset?: number }) {
   return useQuery({
-    queryKey: ['sprints', projectId],
-    queryFn: () => listSprints(projectId),
+    queryKey: ['sprints', projectId, params],
+    queryFn: () => listSprints(projectId, params),
     enabled: !!projectId,
+    placeholderData: keepPreviousData,
   });
 }
 

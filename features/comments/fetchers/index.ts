@@ -1,9 +1,12 @@
 import { api } from '@/lib/axios';
 import type { Comment, PaginatedComments } from '../types';
 
-export async function listComments(ticketId: string): Promise<PaginatedComments> {
+export async function listComments(
+  ticketId: string,
+  params?: { limit?: number; offset?: number },
+): Promise<PaginatedComments> {
   const res = await api.get<PaginatedComments>(`/tickets/${ticketId}/comments/`, {
-    params: { limit: 100 },
+    params: { limit: 100, ...params },
   });
   return res.data;
 }

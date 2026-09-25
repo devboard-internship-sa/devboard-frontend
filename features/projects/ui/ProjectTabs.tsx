@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Plus, Loader2 } from 'lucide-react';
 import { useProjectMembers } from '@/features/projects/hooks';
+import { Pagination } from '@/components/ui/Pagination';
 import type { ProjectMember } from '@/features/projects/types';
 import { UserAvatar } from '@/features/shared/ui/UserAvatar';
 import {
@@ -41,8 +42,11 @@ export function OverviewTab({ projectId }: { projectId: string }) {
   );
 }
 
+const MEMBERS_LIMIT = 20;
+
 export function MembersTab({ projectId }: { projectId: string }) {
-  const { data, isLoading } = useProjectMembers(projectId);
+  const [offset, setOffset] = useState(0);
+  const { data, isLoading } = useProjectMembers(projectId, { limit: MEMBERS_LIMIT, offset });
   const [addOpen, setAddOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<ProjectMember | null>(null);
   const [removeTarget, setRemoveTarget] = useState<ProjectMember | null>(null);
@@ -90,6 +94,19 @@ export function MembersTab({ projectId }: { projectId: string }) {
           </table>
         )}
       </div>
+
+      {data && data.total > MEMBERS_LIMIT && (
+        <div className="mt-4 flex items-center justify-between">
+          <span className="text-[12px] text-[#6B778C]">
+            {offset + 1}–{Math.min(offset + MEMBERS_LIMIT, data.total)} of {data.total} members
+          </span>
+          <Pagination
+            page={Math.floor(offset / MEMBERS_LIMIT) + 1}
+            totalPages={Math.ceil(data.total / MEMBERS_LIMIT)}
+            goToPage={(p) => setOffset((p - 1) * MEMBERS_LIMIT)}
+          />
+        </div>
+      )}
 
       {addOpen && <AddMemberModal projectId={projectId} onClose={() => setAddOpen(false)} />}
       {editTarget && <EditRoleModal projectId={projectId} member={editTarget} onClose={() => setEditTarget(null)} />}

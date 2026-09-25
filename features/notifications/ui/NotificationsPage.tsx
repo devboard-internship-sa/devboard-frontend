@@ -5,6 +5,7 @@ import { Bell, Loader2 } from 'lucide-react';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { useNotifications, useMarkRead, useMarkAllRead } from '../hooks';
 import { NotificationItem } from './NotificationItem';
+import { Pagination } from '@/components/ui/Pagination';
 
 type Tab = 'all' | 'unread';
 
@@ -12,9 +13,11 @@ export function NotificationsPage() {
   const user   = useCurrentUser();
   const userId = user?.id ?? '';
   const [tab, setTab] = useState<Tab>('all');
+  const [offset, setOffset] = useState(0);
 
+  const LIMIT = 20;
   const isReadParam  = tab === 'unread' ? false : undefined;
-  const { data, isLoading } = useNotifications(userId, { is_read: isReadParam });
+  const { data, isLoading } = useNotifications(userId, { is_read: isReadParam, limit: LIMIT, offset });
   const { mutate: markRead }    = useMarkRead(userId);
   const { mutate: markAllRead, isPending: markingAll } = useMarkAllRead(userId);
 
@@ -50,7 +53,7 @@ export function NotificationsPage() {
         {(['all', 'unread'] as Tab[]).map(t => (
           <button
             key={t}
-            onClick={() => setTab(t)}
+            onClick={() => { setTab(t); setOffset(0); }}
             className={[
               'px-3 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-colors capitalize',
               tab === t
@@ -85,6 +88,18 @@ export function NotificationsPage() {
                 onMarkRead={(id) => markRead(id)}
               />
             ))}
+            {data && data.total > LIMIT && (
+              <div className="flex items-center justify-between border-t border-[#DFE1E6] px-4 py-3">
+                <span className="text-[12px] text-[#6B778C]">
+                  {offset + 1}–{Math.min(offset + LIMIT, data.total)} of {data.total}
+                </span>
+                <Pagination
+                  page={Math.floor(offset / LIMIT) + 1}
+                  totalPages={Math.ceil(data.total / LIMIT)}
+                  goToPage={(p) => setOffset((p - 1) * LIMIT)}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>

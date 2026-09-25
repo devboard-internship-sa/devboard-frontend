@@ -4,15 +4,19 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Edit2, Loader2, Plus, Tag, Trash2 } from 'lucide-react';
 import { useLabels } from '@/features/labels/hooks';
+import { Pagination } from '@/components/ui/Pagination';
 import { LabelFormModal } from '@/features/labels/ui/LabelFormModal';
 import { DeleteLabelModal } from '@/features/labels/ui/DeleteLabelModal';
 import { LabelPill } from '@/features/labels/ui/LabelPill';
 import type { Label } from '@/features/labels/types';
 
+const LIMIT = 20;
+
 export default function LabelsPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const router = useRouter();
-  const { data, isLoading } = useLabels(projectId);
+  const [offset, setOffset] = useState(0);
+  const { data, isLoading } = useLabels(projectId, { limit: LIMIT, offset });
 
   const [createOpen, setCreateOpen]   = useState(false);
   const [editTarget, setEditTarget]   = useState<Label | null>(null);
@@ -104,6 +108,19 @@ export default function LabelsPage() {
           </table>
         )}
       </div>
+
+      {data && data.total > LIMIT && (
+        <div className="mt-4 flex items-center justify-between">
+          <span className="text-[12px] text-[#6B778C]">
+            {offset + 1}–{Math.min(offset + LIMIT, data.total)} of {data.total}
+          </span>
+          <Pagination
+            page={Math.floor(offset / LIMIT) + 1}
+            totalPages={Math.ceil(data.total / LIMIT)}
+            goToPage={(p) => setOffset((p - 1) * LIMIT)}
+          />
+        </div>
+      )}
 
       {createOpen && (
         <LabelFormModal projectId={projectId} onClose={() => setCreateOpen(false)} />
