@@ -5,7 +5,7 @@ import { useCurrentUser } from '@/features/auth/hooks';
 import { CommentItem } from './CommentItem';
 import { CommentComposer } from './CommentComposer';
 
-export function CommentThread({ ticketId }: { ticketId: string }) {
+export function CommentThread({ ticketId, projectId }: { ticketId: string; projectId: string }) {
   const { data, isLoading } = useComments(ticketId);
   const currentUser = useCurrentUser();
 
@@ -34,7 +34,7 @@ export function CommentThread({ ticketId }: { ticketId: string }) {
       )}
 
       {currentUser && (
-        <CommentComposer ticketId={ticketId} currentUser={currentUser} />
+        <CommentComposer ticketId={ticketId} projectId={projectId} currentUser={currentUser} />
       )}
     </div>
   );

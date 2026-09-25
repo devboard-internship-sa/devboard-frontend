@@ -67,7 +67,7 @@ export default function TicketDetailPage() {
             )}
 
             <div className="bg-white rounded-lg border border-[#DFE1E6] p-5">
-              <CommentThread ticketId={ticket.id} />
+              <CommentThread ticketId={ticket.id} projectId={projectId} />
             </div>
           </div>
 
