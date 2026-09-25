@@ -11,11 +11,13 @@ export function AttachmentsPanel({
   entityId,
   title = 'Attachments',
   compact = false,
+  readOnly = false,
 }: {
   entityType: EntityType;
   entityId: string;
   title?: string;
   compact?: boolean;
+  readOnly?: boolean;
 }) {
   const { data, isLoading }                     = useAttachments(entityType, entityId);
   const { mutate: upload, isPending: uploading } = useUploadAttachment(entityType, entityId);
@@ -30,7 +32,7 @@ export function AttachmentsPanel({
         </h3>
       )}
 
-      <FileDropzone onFile={upload} uploading={uploading} />
+      {!readOnly && <FileDropzone onFile={upload} uploading={uploading} />}
 
       {isLoading ? (
         <div className="flex justify-center py-4">

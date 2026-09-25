@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react';
 import { LabelPill } from '@/features/labels/ui/LabelPill';
-import { AttachmentsPanel } from '@/features/attachments/ui/AttachmentsPanel';
+import { TicketAllAttachmentsPanel } from './TicketAllAttachmentsPanel';
 import { useAttachLabel, useDetachLabel, useUpdateTicket } from '@/features/tickets/hooks';
 import { useSprints } from '@/features/sprints/hooks';
 import { useLabels } from '@/features/labels/hooks';
@@ -179,7 +179,7 @@ export function TicketDetailSidebar({
       </SideField>
 
       <SideField label="Attachments">
-        <AttachmentsPanel entityType="ticket" entityId={ticket.id} compact />
+        <TicketAllAttachmentsPanel ticketId={ticket.id} />
       </SideField>
 
       {/* Timestamps */}

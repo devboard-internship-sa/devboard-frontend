@@ -141,13 +141,14 @@ export function CommentItem({
           </div>
         )}
 
-        {/* Comment attachments */}
+        {/* Comment attachments — read-only, no dropzone */}
         {comment.file_ids.length > 0 && (
           <div className="mt-2">
             <AttachmentsPanel
               entityType="comment"
               entityId={comment.id}
               compact
+              readOnly
             />
           </div>
         )}
