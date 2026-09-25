@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { Paperclip, X } from 'lucide-react';
 import { useCreateComment } from '../hooks';
-import { useUploadAttachment } from '@/features/attachments/hooks';
+import { useAttachments, useUploadAttachment } from '@/features/attachments/hooks';
 import { MentionMenu } from './MentionMenu';
 import { useProjectMembers } from '@/features/projects/hooks';
 import { UserAvatar } from '@/features/shared/ui/UserAvatar';
@@ -33,10 +33,18 @@ export function CommentComposer({
   const textareaRef                     = useRef<HTMLTextAreaElement>(null);
   const fileInputRef                    = useRef<HTMLInputElement>(null);
 
-  const { mutate: create, isPending }          = useCreateComment(ticketId);
+  const { mutate: create, isPending }               = useCreateComment(ticketId);
   const { mutate: uploadFile, isPending: uploading } = useUploadAttachment('comment', '');
-  const { data: membersData }                  = useProjectMembers(projectId);
-  const members: UserMinimal[]                 = membersData?.items.map(m => m.user) ?? [];
+  const { data: membersData }                        = useProjectMembers(projectId);
+  const members: UserMinimal[]                       = membersData?.items.map(m => m.user) ?? [];
+
+  const { data: userPics } = useAttachments('user', currentUser.id);
+  const avatarUser = {
+    first_name:      currentUser.first_name,
+    last_name:       currentUser.last_name,
+    email:           currentUser.email,
+    profile_picture: userPics?.items[0]?.id ?? null,
+  };
 
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const val = e.target.value;
@@ -96,7 +104,7 @@ export function CommentComposer({
 
   return (
     <div className="flex gap-3">
-      <UserAvatar user={currentUser} size="sm" />
+      <UserAvatar user={avatarUser} size="sm" />
       <div className="flex-1 flex flex-col gap-2 relative">
         {mentionQuery !== null && (
           <MentionMenu
