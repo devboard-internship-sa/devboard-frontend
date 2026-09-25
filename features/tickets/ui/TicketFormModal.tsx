@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { useCreateTicket, useUpdateTicket } from '../hooks';
+import { useCreateTicket, useUpdateTicket, useTickets } from '../hooks';
 import { useSprints } from '@/features/sprints/hooks';
 import { useLabels } from '@/features/labels/hooks';
 import { useProjectMembers } from '@/features/projects/hooks';
@@ -52,15 +52,21 @@ export function TicketFormModal({ projectId, ticket, initial, onClose }: {
   const [assigneeId, setAssigneeId]   = useState<string>(ticket?.assignee?.id ?? '');
   const [sprintId, setSprintId]       = useState<string>(ticket?.sprint?.id ?? initial?.sprint_id ?? '');
   const [labelIds, setLabelIds]       = useState<string[]>(ticket?.labels.map(l => l.id) ?? []);
+  const [parentId, setParentId]       = useState<string>(ticket?.parent ?? '');
   const [titleErr, setTitleErr]       = useState('');
 
   const { data: sprintsData }  = useSprints(projectId);
   const { data: labelsData }   = useLabels(projectId);
   const { data: membersData }  = useProjectMembers(projectId);
+  const { data: ticketsData }  = useTickets(projectId);
 
   const sprints = sprintsData?.items ?? [];
   const labels  = labelsData?.items  ?? [];
   const members = membersData?.items ?? [];
+  // Exclude subtasks (can't be parents) and the ticket being edited
+  const parentCandidates = (ticketsData?.items ?? []).filter(
+    t => t.type !== 'subtask' && t.id !== ticket?.id,
+  );
 
   const { mutate: create, isPending: creating } = useCreateTicket(projectId);
   const { mutate: update, isPending: updating } = useUpdateTicket(projectId);
@@ -84,6 +90,7 @@ export function TicketFormModal({ projectId, ticket, initial, onClose }: {
       sprint_id:   sprintId   || null,
       label_ids:   labelIds,
       story_points: (!isSubtask && points !== '') ? Number(points) : null,
+      parent_id:   parentId   || null,
     };
 
     if (isEdit) {
@@ -179,6 +186,18 @@ export function TicketFormModal({ projectId, ticket, initial, onClose }: {
               </select>
             </Field>
           </div>
+
+          {/* Parent ticket */}
+          <Field label="Parent ticket">
+            <select value={parentId} onChange={e => setParentId(e.target.value)} className={FIELD}>
+              <option value="">None</option>
+              {parentCandidates.map(t => (
+                <option key={t.id} value={t.id}>
+                  #{t.number} {t.title}
+                </option>
+              ))}
+            </select>
+          </Field>
 
           {/* Labels */}
           {labels.length > 0 && (

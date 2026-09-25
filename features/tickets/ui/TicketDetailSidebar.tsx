@@ -3,7 +3,7 @@
 import { X } from 'lucide-react';
 import { LabelPill } from '@/features/labels/ui/LabelPill';
 import { TicketAllAttachmentsPanel } from './TicketAllAttachmentsPanel';
-import { useAttachLabel, useDetachLabel, useUpdateTicket } from '@/features/tickets/hooks';
+import { useAttachLabel, useDetachLabel, useUpdateTicket, useTickets } from '@/features/tickets/hooks';
 import { useSprints } from '@/features/sprints/hooks';
 import { useLabels } from '@/features/labels/hooks';
 import { useProjectMembers } from '@/features/projects/hooks';
@@ -42,6 +42,7 @@ export function TicketDetailSidebar({
   const { data: sprintsData } = useSprints(projectId);
   const { data: labelsData }  = useLabels(projectId);
   const { data: membersData } = useProjectMembers(projectId);
+  const { data: ticketsData } = useTickets(projectId);
 
   const { mutate: update }       = useUpdateTicket(projectId);
   const { mutate: attachLabel }  = useAttachLabel(projectId, ticket.id);
@@ -50,6 +51,9 @@ export function TicketDetailSidebar({
   const sprints = sprintsData?.items ?? [];
   const labels  = labelsData?.items  ?? [];
   const members = membersData?.items ?? [];
+  const parentCandidates = (ticketsData?.items ?? []).filter(
+    t => t.type !== 'subtask' && t.id !== ticket.id,
+  );
 
   function upd(data: Record<string, unknown>) {
     update({ ticketId: ticket.id, data });
@@ -129,6 +133,19 @@ export function TicketDetailSidebar({
           <option value="">Backlog</option>
           {sprints.map(s => (
             <option key={s.id} value={s.id}>{s.name}</option>
+          ))}
+        </select>
+      </SideField>
+
+      <SideField label="Parent ticket">
+        <select
+          value={ticket.parent ?? ''}
+          onChange={e => upd({ parent_id: e.target.value || null })}
+          className={SELECT}
+        >
+          <option value="">None</option>
+          {parentCandidates.map(t => (
+            <option key={t.id} value={t.id}>#{t.number} {t.title}</option>
           ))}
         </select>
       </SideField>
