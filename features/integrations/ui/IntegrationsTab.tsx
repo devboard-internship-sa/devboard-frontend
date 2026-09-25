@@ -11,11 +11,14 @@ import { ChannelFormModal, type ChannelFormValues } from './ChannelFormModal';
 import { InboundWebhookRow } from './InboundWebhookRow';
 import { SecretRevealModal } from './SecretRevealModal';
 import { WebhookCreateModal } from './WebhookCreateModal';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 import type { Channel, InboundWebhook, WebhookProvider } from '../types';
 
 interface Props { projectId: string }
 
 export function IntegrationsTab({ projectId }: Props) {
+  const { canEditProject } = useProjectPermissions(projectId);
+
   // ── Channels ──────────────────────────────────────────────────────────────
   const [channelModal, setChannelModal] = useState<'new' | Channel | null>(null);
 
@@ -96,12 +99,14 @@ export function IntegrationsTab({ projectId }: Props) {
               </span>
             )}
           </div>
-          <button
-            onClick={() => setChannelModal('new')}
-            className="flex items-center gap-1.5 rounded border border-[#DFE1E6] px-3 py-1.5 text-[12px] font-medium text-[#172B4D] hover:bg-[#F4F5F7] transition-colors"
-          >
-            <Plus size={13} /> Add channel
-          </button>
+          {canEditProject && (
+            <button
+              onClick={() => setChannelModal('new')}
+              className="flex items-center gap-1.5 rounded border border-[#DFE1E6] px-3 py-1.5 text-[12px] font-medium text-[#172B4D] hover:bg-[#F4F5F7] transition-colors"
+            >
+              <Plus size={13} /> Add channel
+            </button>
+          )}
         </div>
 
         {loadingChannels ? (
@@ -111,12 +116,14 @@ export function IntegrationsTab({ projectId }: Props) {
         ) : channels.length === 0 ? (
           <div className="rounded-lg border border-dashed border-[#DFE1E6] bg-white py-10 text-center">
             <p className="text-[13px] text-[#6B778C]">No notification channels yet.</p>
-            <button
-              onClick={() => setChannelModal('new')}
-              className="mt-2 text-[12px] text-[#5B6AF0] hover:underline"
-            >
-              Add your first channel
-            </button>
+            {canEditProject && (
+              <button
+                onClick={() => setChannelModal('new')}
+                className="mt-2 text-[12px] text-[#5B6AF0] hover:underline"
+              >
+                Add your first channel
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -128,6 +135,7 @@ export function IntegrationsTab({ projectId }: Props) {
                 onToggle={toggleChannel}
                 onDelete={(id) => deleteChannel(id)}
                 isUpdating={updatingChannel}
+                canManage={canEditProject}
               />
             ))}
           </div>
@@ -146,12 +154,14 @@ export function IntegrationsTab({ projectId }: Props) {
               </span>
             )}
           </div>
-          <button
-            onClick={() => setCreateWebhookOpen(true)}
-            className="flex items-center gap-1.5 rounded bg-[#5B6AF0] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#4A59DF] transition-colors"
-          >
-            <Plus size={13} /> New webhook
-          </button>
+          {canEditProject && (
+            <button
+              onClick={() => setCreateWebhookOpen(true)}
+              className="flex items-center gap-1.5 rounded bg-[#5B6AF0] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#4A59DF] transition-colors"
+            >
+              <Plus size={13} /> New webhook
+            </button>
+          )}
         </div>
 
         {loadingWebhooks ? (
@@ -189,6 +199,7 @@ export function IntegrationsTab({ projectId }: Props) {
                       )}
                       onDelete={(id) => deleteWebhook(id)}
                       isUpdating={updatingWebhook}
+                      canManage={canEditProject}
                     />
                   ))
                 )}

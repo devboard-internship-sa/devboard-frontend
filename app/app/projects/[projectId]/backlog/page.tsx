@@ -6,6 +6,7 @@ import { ChevronDown, ChevronRight, Loader2, Plus } from 'lucide-react';
 
 import { useTickets } from '@/features/tickets/hooks';
 import { useSprints } from '@/features/sprints/hooks';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 import { BacklogSprintSection } from '@/features/tickets/ui/BacklogSprintSection';
 import { BacklogTicketRow } from '@/features/tickets/ui/BacklogTicketRow';
 import { TicketFormModal } from '@/features/tickets/ui/TicketFormModal';
@@ -16,6 +17,7 @@ export default function BacklogPage() {
 
   const { data: ticketsData, isLoading: ticketsLoading } = useTickets(projectId);
   const { data: sprintsData, isLoading: sprintsLoading } = useSprints(projectId);
+  const { canManageTickets, canManageSprints } = useProjectPermissions(projectId);
 
   const [backlogOpen, setBacklogOpen] = useState(true);
   // createFor: sprint id (to pre-fill sprint), 'backlog' (no sprint), or null (closed)
@@ -52,12 +54,14 @@ export default function BacklogPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <h1 className="text-[16px] font-semibold text-[#172B4D]">Backlog</h1>
-          <button
-            onClick={() => setCreateFor('backlog')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#5B6AF0] text-white text-[12px] font-medium hover:bg-[#4A59DF] transition-colors"
-          >
-            <Plus size={13} /> New issue
-          </button>
+          {canManageTickets && (
+            <button
+              onClick={() => setCreateFor('backlog')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#5B6AF0] text-white text-[12px] font-medium hover:bg-[#4A59DF] transition-colors"
+            >
+              <Plus size={13} /> New issue
+            </button>
+          )}
         </div>
 
         {/* Sprint sections */}
@@ -75,6 +79,8 @@ export default function BacklogPage() {
                 tickets={bySprintId.get(sprint.id) ?? []}
                 projectId={projectId}
                 onAddClick={() => setCreateFor(sprint.id)}
+                canManageSprints={canManageSprints}
+                canManageTickets={canManageTickets}
               />
             ))}
 
@@ -106,12 +112,14 @@ export default function BacklogPage() {
                       <BacklogTicketRow key={t.id} ticket={t} projectId={projectId} />
                     ))
                   )}
-                  <button
-                    onClick={() => setCreateFor('backlog')}
-                    className="flex items-center gap-1.5 w-full px-3.5 py-2.5 text-[12px] text-[#6B778C] hover:text-[#5B6AF0] border-t border-[#F4F5F7] bg-transparent transition-colors"
-                  >
-                    <Plus size={12} /> Create issue
-                  </button>
+                  {canManageTickets && (
+                    <button
+                      onClick={() => setCreateFor('backlog')}
+                      className="flex items-center gap-1.5 w-full px-3.5 py-2.5 text-[12px] text-[#6B778C] hover:text-[#5B6AF0] border-t border-[#F4F5F7] bg-transparent transition-colors"
+                    >
+                      <Plus size={12} /> Create issue
+                    </button>
+                  )}
                 </div>
               )}
             </div>

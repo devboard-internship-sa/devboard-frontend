@@ -17,6 +17,7 @@ import { TicketStatusBadge } from '@/features/tickets/ui/TicketStatusBadge';
 import { TicketPriorityBadge } from '@/features/tickets/ui/TicketPriorityBadge';
 import { LabelPill } from '@/features/labels/ui/LabelPill';
 
+import { useProjectPermissions } from '@/features/permissions/hooks';
 import type {
   Ticket,
   TicketFilters,
@@ -43,6 +44,7 @@ export default function TicketsPage() {
   const { data: sprintsData } = useSprints(projectId);
   const { data: labelsData }  = useLabels(projectId);
   const { data: membersData } = useProjectMembers(projectId);
+  const { canManageTickets }  = useProjectPermissions(projectId);
 
   const sprints = sprintsData?.items ?? [];
   const members = membersData?.items ?? [];
@@ -86,12 +88,14 @@ export default function TicketsPage() {
             </span>
           )}
         </div>
-        <button
-          onClick={() => setCreateOpen(true)}
-          className="flex items-center gap-1.5 px-3 py-2 rounded bg-[#5B6AF0] text-sm font-medium text-white hover:bg-[#4A59DF] transition-colors"
-        >
-          <Plus size={14} /> New ticket
-        </button>
+        {canManageTickets && (
+          <button
+            onClick={() => setCreateOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-2 rounded bg-[#5B6AF0] text-sm font-medium text-white hover:bg-[#4A59DF] transition-colors"
+          >
+            <Plus size={14} /> New ticket
+          </button>
+        )}
       </div>
 
       {/* Filters */}
@@ -192,7 +196,7 @@ export default function TicketsPage() {
             <p className="text-[13px] text-[#6B778C]">
               {(data?.total ?? 0) === 0 ? 'No tickets yet.' : 'No tickets match your filters.'}
             </p>
-            {(data?.total ?? 0) === 0 && (
+            {(data?.total ?? 0) === 0 && canManageTickets && (
               <button
                 onClick={() => setCreateOpen(true)}
                 className="text-[13px] text-[#5B6AF0] hover:underline"
@@ -285,20 +289,22 @@ export default function TicketsPage() {
 
                   {/* Actions — stop row click propagation */}
                   <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
-                    <div className="flex gap-1">
-                      <button
-                        onClick={() => setEditTarget(ticket)}
-                        className="flex items-center gap-1 px-2 py-1 rounded border border-[#DFE1E6] text-[11px] text-[#172B4D] hover:bg-[#F4F5F7] transition-colors"
-                      >
-                        <Edit2 size={10} /> Edit
-                      </button>
-                      <button
-                        onClick={() => setDeleteTarget(ticket)}
-                        className="flex items-center gap-1 px-2 py-1 rounded border border-[#FFEBE6] text-[11px] text-[#BF2600] hover:bg-[#FFEBE6] transition-colors"
-                      >
-                        <Trash2 size={10} /> Delete
-                      </button>
-                    </div>
+                    {canManageTickets && (
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => setEditTarget(ticket)}
+                          className="flex items-center gap-1 px-2 py-1 rounded border border-[#DFE1E6] text-[11px] text-[#172B4D] hover:bg-[#F4F5F7] transition-colors"
+                        >
+                          <Edit2 size={10} /> Edit
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget(ticket)}
+                          className="flex items-center gap-1 px-2 py-1 rounded border border-[#FFEBE6] text-[11px] text-[#BF2600] hover:bg-[#FFEBE6] transition-colors"
+                        >
+                          <Trash2 size={10} /> Delete
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

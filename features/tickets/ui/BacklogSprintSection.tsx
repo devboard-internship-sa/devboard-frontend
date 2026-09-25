@@ -18,11 +18,15 @@ export function BacklogSprintSection({
   tickets,
   projectId,
   onAddClick,
+  canManageSprints = true,
+  canManageTickets = true,
 }: {
   sprint: Sprint;
   tickets: Ticket[];
   projectId: string;
   onAddClick: () => void;
+  canManageSprints?: boolean;
+  canManageTickets?: boolean;
 }) {
   const [open, setOpen] = useState(true);
   const { mutate: start, isPending: starting }     = useStartSprint(projectId);
@@ -51,7 +55,7 @@ export function BacklogSprintSection({
         </span>
         <span className="text-[12px] text-[#6B778C] ml-auto mr-2">{tickets.length} issues</span>
 
-        {sprint.status === 'planned' && (
+        {canManageSprints && sprint.status === 'planned' && (
           <button
             onClick={e => { e.stopPropagation(); start(sprint.id); }}
             disabled={starting}
@@ -60,7 +64,7 @@ export function BacklogSprintSection({
             {starting ? 'Starting…' : 'Start sprint'}
           </button>
         )}
-        {sprint.status === 'active' && (
+        {canManageSprints && sprint.status === 'active' && (
           <button
             onClick={e => { e.stopPropagation(); complete(sprint.id); }}
             disabled={completing}
@@ -81,12 +85,14 @@ export function BacklogSprintSection({
               <BacklogTicketRow key={t.id} ticket={t} projectId={projectId} />
             ))
           )}
-          <button
-            onClick={onAddClick}
-            className="flex items-center gap-1.5 w-full px-3.5 py-2.5 text-[12px] text-[#6B778C] hover:text-[#5B6AF0] border-t border-[#F4F5F7] bg-transparent transition-colors"
-          >
-            <Plus size={12} /> Create issue
-          </button>
+          {canManageTickets && (
+            <button
+              onClick={onAddClick}
+              className="flex items-center gap-1.5 w-full px-3.5 py-2.5 text-[12px] text-[#6B778C] hover:text-[#5B6AF0] border-t border-[#F4F5F7] bg-transparent transition-colors"
+            >
+              <Plus size={12} /> Create issue
+            </button>
+          )}
         </div>
       )}
     </div>

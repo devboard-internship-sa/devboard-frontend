@@ -39,7 +39,7 @@ export function AttachmentsPanel({
           <Loader2 size={20} className="animate-spin text-[#5B6AF0]" />
         </div>
       ) : (
-        <FileTable files={files} entityType={entityType} entityId={entityId} />
+        <FileTable files={files} entityType={entityType} entityId={entityId} canDelete={!readOnly} />
       )}
     </div>
   );

@@ -7,10 +7,12 @@ export function FileTable({
   files,
   entityType,
   entityId,
+  canDelete = true,
 }: {
   files: Attachment[];
   entityType: EntityType;
   entityId: string;
+  canDelete?: boolean;
 }) {
   if (files.length === 0) {
     return (
@@ -35,7 +37,7 @@ export function FileTable({
         </thead>
         <tbody>
           {files.map(f => (
-            <FileRow key={f.id} file={f} entityType={entityType} entityId={entityId} />
+            <FileRow key={f.id} file={f} entityType={entityType} entityId={entityId} canDelete={canDelete} />
           ))}
         </tbody>
       </table>

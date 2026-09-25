@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { LabelPill } from '@/features/labels/ui/LabelPill';
 import { TicketAllAttachmentsPanel } from './TicketAllAttachmentsPanel';
 import { useAttachLabel, useDetachLabel, useUpdateTicket, useTickets } from '@/features/tickets/hooks';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 import { useSprints } from '@/features/sprints/hooks';
 import { useLabels } from '@/features/labels/hooks';
 import { useProjectMembers } from '@/features/projects/hooks';
@@ -19,7 +20,7 @@ import {
 } from '@/features/tickets/types';
 
 const SELECT =
-  'w-full rounded border border-[#DFE1E6] px-2.5 py-1.5 text-[13px] text-[#172B4D] bg-white outline-none focus:border-[#5B6AF0] focus:ring-1 focus:ring-[#5B6AF0] transition-colors cursor-pointer';
+  'w-full rounded border border-[#DFE1E6] px-2.5 py-1.5 text-[13px] text-[#172B4D] bg-white outline-none focus:border-[#5B6AF0] focus:ring-1 focus:ring-[#5B6AF0] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-[#FAFBFC]';
 
 function SideField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -47,6 +48,7 @@ export function TicketDetailSidebar({
   const { mutate: update }       = useUpdateTicket(projectId);
   const { mutate: attachLabel }  = useAttachLabel(projectId, ticket.id);
   const { mutate: detachLabel }  = useDetachLabel(projectId, ticket.id);
+  const { canManageTickets }     = useProjectPermissions(projectId);
 
   const sprints = sprintsData?.items ?? [];
   const labels  = labelsData?.items  ?? [];
@@ -64,19 +66,22 @@ export function TicketDetailSidebar({
   return (
     <div className="bg-white rounded-lg border border-[#DFE1E6] p-4 flex flex-col gap-4">
       {/* Delete */}
-      <div className="pb-3 border-b border-[#F4F5F7]">
-        <button
-          onClick={onDelete}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#FFEBE6] text-[12px] font-medium text-[#BF2600] hover:bg-[#FFEBE6] transition-colors"
-        >
-          Delete ticket
-        </button>
-      </div>
+      {canManageTickets && (
+        <div className="pb-3 border-b border-[#F4F5F7]">
+          <button
+            onClick={onDelete}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#FFEBE6] text-[12px] font-medium text-[#BF2600] hover:bg-[#FFEBE6] transition-colors"
+          >
+            Delete ticket
+          </button>
+        </div>
+      )}
 
       <SideField label="Status">
         <select
           value={ticket.status}
           onChange={e => upd({ status: e.target.value })}
+          disabled={!canManageTickets}
           className={SELECT}
         >
           {(Object.entries(TICKET_STATUS_LABELS) as [TicketStatus, string][]).map(([v, l]) => (
@@ -89,6 +94,7 @@ export function TicketDetailSidebar({
         <select
           value={ticket.priority}
           onChange={e => upd({ priority: e.target.value })}
+          disabled={!canManageTickets}
           className={SELECT}
         >
           {(Object.entries(TICKET_PRIORITY_LABELS) as [TicketPriority, string][]).map(([v, l]) => (
@@ -101,6 +107,7 @@ export function TicketDetailSidebar({
         <select
           value={ticket.type}
           onChange={e => upd({ type: e.target.value })}
+          disabled={!canManageTickets}
           className={SELECT}
         >
           {(Object.entries(TICKET_TYPE_LABELS) as [TicketType, string][]).map(([v, l]) => (
@@ -113,6 +120,7 @@ export function TicketDetailSidebar({
         <select
           value={ticket.assignee?.id ?? ''}
           onChange={e => upd({ assignee_id: e.target.value || null })}
+          disabled={!canManageTickets}
           className={SELECT}
         >
           <option value="">Unassigned</option>
@@ -128,6 +136,7 @@ export function TicketDetailSidebar({
         <select
           value={ticket.sprint?.id ?? ''}
           onChange={e => upd({ sprint_id: e.target.value || null })}
+          disabled={!canManageTickets}
           className={SELECT}
         >
           <option value="">Backlog</option>
@@ -141,6 +150,7 @@ export function TicketDetailSidebar({
         <select
           value={ticket.parent ?? ''}
           onChange={e => upd({ parent_id: e.target.value || null })}
+          disabled={!canManageTickets}
           className={SELECT}
         >
           <option value="">None</option>
@@ -153,9 +163,9 @@ export function TicketDetailSidebar({
       <SideField label="Story points">
         <select
           value={ticket.story_points?.toString() ?? ''}
-          disabled={ticket.type === 'subtask'}
+          disabled={!canManageTickets || ticket.type === 'subtask'}
           onChange={e => upd({ story_points: e.target.value ? Number(e.target.value) : null })}
-          className={`${SELECT} disabled:opacity-50 disabled:cursor-not-allowed`}
+          className={SELECT}
         >
           <option value="">—</option>
           {FIBONACCI_POINTS.map(p => (
@@ -170,18 +180,20 @@ export function TicketDetailSidebar({
             {ticket.labels.map(l => (
               <span key={l.id} className="group inline-flex items-center gap-0.5">
                 <LabelPill name={l.name} color={l.color} size="sm" />
-                <button
-                  onClick={() => detachLabel(l.id)}
-                  className="opacity-0 group-hover:opacity-100 text-[#6B778C] hover:text-[#BF2600] transition-opacity ml-0.5"
-                  title="Remove"
-                >
-                  <X size={10} />
-                </button>
+                {canManageTickets && (
+                  <button
+                    onClick={() => detachLabel(l.id)}
+                    className="opacity-0 group-hover:opacity-100 text-[#6B778C] hover:text-[#BF2600] transition-opacity ml-0.5"
+                    title="Remove"
+                  >
+                    <X size={10} />
+                  </button>
+                )}
               </span>
             ))}
           </div>
         )}
-        {unattachedLabels.length > 0 && (
+        {canManageTickets && unattachedLabels.length > 0 && (
           <select
             value=""
             onChange={e => { if (e.target.value) attachLabel(e.target.value); }}
@@ -196,7 +208,7 @@ export function TicketDetailSidebar({
       </SideField>
 
       <SideField label="Attachments">
-        <TicketAllAttachmentsPanel ticketId={ticket.id} />
+        <TicketAllAttachmentsPanel ticketId={ticket.id} canManageTickets={canManageTickets} />
       </SideField>
 
       {/* Timestamps */}

@@ -8,6 +8,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { LabelFormModal } from '@/features/labels/ui/LabelFormModal';
 import { DeleteLabelModal } from '@/features/labels/ui/DeleteLabelModal';
 import { LabelPill } from '@/features/labels/ui/LabelPill';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 import type { Label } from '@/features/labels/types';
 
 const LIMIT = 20;
@@ -17,6 +18,7 @@ export default function LabelsPage() {
   const router = useRouter();
   const [offset, setOffset] = useState(0);
   const { data, isLoading } = useLabels(projectId, { limit: LIMIT, offset });
+  const { canManageLabels } = useProjectPermissions(projectId);
 
   const [createOpen, setCreateOpen]   = useState(false);
   const [editTarget, setEditTarget]   = useState<Label | null>(null);
@@ -41,12 +43,14 @@ export default function LabelsPage() {
             <span className="ml-1 text-[13px] text-[#6B778C]">{data.total}</span>
           )}
         </div>
-        <button
-          onClick={() => setCreateOpen(true)}
-          className="flex items-center gap-1.5 px-3 py-2 rounded bg-[#5B6AF0] text-sm font-medium text-white hover:bg-[#4A59DF] transition-colors"
-        >
-          <Plus size={14} /> New label
-        </button>
+        {canManageLabels && (
+          <button
+            onClick={() => setCreateOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-2 rounded bg-[#5B6AF0] text-sm font-medium text-white hover:bg-[#4A59DF] transition-colors"
+          >
+            <Plus size={14} /> New label
+          </button>
+        )}
       </div>
 
       <div className="bg-white rounded-lg border border-[#DFE1E6] overflow-hidden">
@@ -58,12 +62,14 @@ export default function LabelsPage() {
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <Tag size={32} className="text-[#DFE1E6]" />
             <p className="text-[13px] text-[#6B778C]">No labels yet.</p>
-            <button
-              onClick={() => setCreateOpen(true)}
-              className="text-[13px] text-[#5B6AF0] hover:underline"
-            >
-              Create your first label
-            </button>
+            {canManageLabels && (
+              <button
+                onClick={() => setCreateOpen(true)}
+                className="text-[13px] text-[#5B6AF0] hover:underline"
+              >
+                Create your first label
+              </button>
+            )}
           </div>
         ) : (
           <table className="w-full border-collapse">
@@ -87,20 +93,22 @@ export default function LabelsPage() {
                     <LabelPill name={label.name} color={label.color} />
                   </td>
                   <td className="px-3.5 py-3">
-                    <div className="flex gap-1.5">
-                      <button
-                        onClick={() => setEditTarget(label)}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded border border-[#DFE1E6] text-[12px] text-[#172B4D] hover:bg-[#F4F5F7] transition-colors"
-                      >
-                        <Edit2 size={11} /> Edit
-                      </button>
-                      <button
-                        onClick={() => setDeleteTarget(label)}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded border border-[#FFEBE6] text-[12px] text-[#BF2600] hover:bg-[#FFEBE6] transition-colors"
-                      >
-                        <Trash2 size={11} /> Delete
-                      </button>
-                    </div>
+                    {canManageLabels && (
+                      <div className="flex gap-1.5">
+                        <button
+                          onClick={() => setEditTarget(label)}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded border border-[#DFE1E6] text-[12px] text-[#172B4D] hover:bg-[#F4F5F7] transition-colors"
+                        >
+                          <Edit2 size={11} /> Edit
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget(label)}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded border border-[#FFEBE6] text-[12px] text-[#BF2600] hover:bg-[#FFEBE6] transition-colors"
+                        >
+                          <Trash2 size={11} /> Delete
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

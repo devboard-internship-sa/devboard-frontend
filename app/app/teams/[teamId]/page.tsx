@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useTeam } from '@/features/teams/hooks';
 import { OverviewTab, MembersTab, ProjectsTab, SettingsTab } from '@/features/teams/ui/TeamTabs';
 import { AttachmentsPanel } from '@/features/attachments/ui/AttachmentsPanel';
+import { useTeamPermissions } from '@/features/permissions/hooks';
 
 const TABS = ['Overview', 'Members', 'Projects', 'Files', 'Settings'] as const;
 type Tab = typeof TABS[number];
@@ -14,9 +15,15 @@ export default function TeamDetailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: team, isLoading } = useTeam(teamId);
+  const { canEditTeam, isLoading: permsLoading } = useTeamPermissions(teamId);
+
+  const visibleTabs = TABS.filter(t => {
+    if (t === 'Settings') return permsLoading || canEditTeam;
+    return true;
+  });
 
   const rawTab = searchParams.get('tab') ?? '';
-  const tab: Tab = TABS.find((t) => t.toLowerCase() === rawTab.toLowerCase()) ?? 'Overview';
+  const tab: Tab = visibleTabs.find((t) => t.toLowerCase() === rawTab.toLowerCase()) ?? 'Overview';
 
   const handleTabChange = (t: Tab) => {
     router.replace(`/app/teams/${teamId}?tab=${t.toLowerCase()}`);
@@ -47,7 +54,7 @@ export default function TeamDetailPage() {
       </div>
 
       <div className="flex border-b border-[#DFE1E6] mb-6">
-        {TABS.map((t) => (
+        {visibleTabs.map((t) => (
           <button
             key={t}
             onClick={() => handleTabChange(t)}
@@ -65,7 +72,7 @@ export default function TeamDetailPage() {
       {tab === 'Projects' && <ProjectsTab teamId={teamId} />}
       {tab === 'Files'    && (
         <div className="bg-white rounded-lg border border-[#DFE1E6] p-5">
-          <AttachmentsPanel entityType="team" entityId={teamId} title="Team files" />
+          <AttachmentsPanel entityType="team" entityId={teamId} title="Team files" readOnly={!canEditTeam} />
         </div>
       )}
       {tab === 'Settings' && <SettingsTab teamId={teamId} name={team.name} />}

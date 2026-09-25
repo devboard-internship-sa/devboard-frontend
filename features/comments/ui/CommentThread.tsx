@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useComments } from '../hooks';
 import { useCurrentUser } from '@/features/auth/hooks';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 import { CommentItem } from './CommentItem';
 import { CommentComposer } from './CommentComposer';
 import { Pagination } from '@/components/ui/Pagination';
@@ -13,6 +14,7 @@ export function CommentThread({ ticketId, projectId }: { ticketId: string; proje
   const [offset, setOffset] = useState(0);
   const { data, isLoading } = useComments(ticketId, { limit: LIMIT, offset });
   const currentUser = useCurrentUser();
+  const { canModerateComments } = useProjectPermissions(projectId);
 
   return (
     <div className="flex flex-col gap-4">
@@ -30,6 +32,7 @@ export function CommentThread({ ticketId, projectId }: { ticketId: string; proje
               comment={comment}
               ticketId={ticketId}
               isOwn={currentUser?.id === comment.author.id}
+              canModerate={canModerateComments}
             />
           ))}
           {data?.items.length === 0 && (

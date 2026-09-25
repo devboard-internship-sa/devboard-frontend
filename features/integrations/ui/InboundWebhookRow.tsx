@@ -15,9 +15,10 @@ interface Props {
   onRotateSecret: (wh: InboundWebhook) => void;
   onDelete: (id: string) => void;
   isUpdating: boolean;
+  canManage?: boolean;
 }
 
-export function InboundWebhookRow({ webhook: wh, onToggle, onRotateSecret, onDelete, isUpdating }: Props) {
+export function InboundWebhookRow({ webhook: wh, onToggle, onRotateSecret, onDelete, isUpdating, canManage = true }: Props) {
   const [confirmDel, setConfirmDel]       = useState(false);
   const [confirmRotate, setConfirmRotate] = useState(false);
   const [copied, setCopied]               = useState<'url' | null>(null);
@@ -71,68 +72,70 @@ export function InboundWebhookRow({ webhook: wh, onToggle, onRotateSecret, onDel
 
       {/* Actions */}
       <td className="px-4 py-3">
-        <div className="flex items-center gap-1.5">
-          {/* Toggle */}
-          <button
-            onClick={() => onToggle(wh)}
-            disabled={isUpdating}
-            className="rounded px-2 py-1 text-[11px] font-medium text-[#6B778C] hover:bg-[#F4F5F7] disabled:opacity-60 transition-colors"
-          >
-            {wh.is_active ? 'Disable' : 'Enable'}
-          </button>
-
-          {/* Rotate secret */}
-          {confirmRotate ? (
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => { onRotateSecret(wh); setConfirmRotate(false); }}
-                disabled={isUpdating}
-                className="rounded bg-[#FF8B00] px-2 py-0.5 text-[10px] font-medium text-white hover:bg-[#d97a00] disabled:opacity-60"
-              >
-                Rotate
-              </button>
-              <button
-                onClick={() => setConfirmRotate(false)}
-                className="rounded border border-[#DFE1E6] px-2 py-0.5 text-[10px] text-[#6B778C] hover:bg-[#F4F5F7]"
-              >
-                Cancel
-              </button>
-            </div>
-          ) : (
+        {canManage && (
+          <div className="flex items-center gap-1.5">
+            {/* Toggle */}
             <button
-              onClick={() => setConfirmRotate(true)}
-              className="flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#6B778C] hover:bg-[#F4F5F7] transition-colors"
-              title="Rotate secret"
+              onClick={() => onToggle(wh)}
+              disabled={isUpdating}
+              className="rounded px-2 py-1 text-[11px] font-medium text-[#6B778C] hover:bg-[#F4F5F7] disabled:opacity-60 transition-colors"
             >
-              <RefreshCw size={11} /> Rotate secret
+              {wh.is_active ? 'Disable' : 'Enable'}
             </button>
-          )}
 
-          {/* Delete */}
-          {confirmDel ? (
-            <div className="flex items-center gap-1">
+            {/* Rotate secret */}
+            {confirmRotate ? (
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => { onRotateSecret(wh); setConfirmRotate(false); }}
+                  disabled={isUpdating}
+                  className="rounded bg-[#FF8B00] px-2 py-0.5 text-[10px] font-medium text-white hover:bg-[#d97a00] disabled:opacity-60"
+                >
+                  Rotate
+                </button>
+                <button
+                  onClick={() => setConfirmRotate(false)}
+                  className="rounded border border-[#DFE1E6] px-2 py-0.5 text-[10px] text-[#6B778C] hover:bg-[#F4F5F7]"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
               <button
-                onClick={() => { onDelete(wh.id); setConfirmDel(false); }}
-                className="rounded bg-[#BF2600] px-2 py-0.5 text-[10px] font-medium text-white hover:bg-[#a52200]"
+                onClick={() => setConfirmRotate(true)}
+                className="flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#6B778C] hover:bg-[#F4F5F7] transition-colors"
+                title="Rotate secret"
               >
-                Delete
+                <RefreshCw size={11} /> Rotate secret
               </button>
+            )}
+
+            {/* Delete */}
+            {confirmDel ? (
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => { onDelete(wh.id); setConfirmDel(false); }}
+                  className="rounded bg-[#BF2600] px-2 py-0.5 text-[10px] font-medium text-white hover:bg-[#a52200]"
+                >
+                  Delete
+                </button>
+                <button
+                  onClick={() => setConfirmDel(false)}
+                  className="rounded border border-[#DFE1E6] px-2 py-0.5 text-[10px] text-[#6B778C] hover:bg-[#F4F5F7]"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
               <button
-                onClick={() => setConfirmDel(false)}
-                className="rounded border border-[#DFE1E6] px-2 py-0.5 text-[10px] text-[#6B778C] hover:bg-[#F4F5F7]"
+                onClick={() => setConfirmDel(true)}
+                className="rounded p-1 text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600] transition-colors"
               >
-                Cancel
+                <Trash2 size={13} />
               </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => setConfirmDel(true)}
-              className="rounded p-1 text-[#6B778C] hover:bg-[#FFEBE6] hover:text-[#BF2600] transition-colors"
-            >
-              <Trash2 size={13} />
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </td>
     </tr>
   );
