@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useBoard, useUpdateTicket } from '@/features/tickets/hooks';
 import { useProject, useProjectMembers } from '@/features/projects/hooks';
 import { BoardColumn } from '@/features/tickets/ui/BoardColumn';
+import { useProjectPermissions } from '@/features/permissions/hooks';
 import { TicketFormModal } from '@/features/tickets/ui/TicketFormModal';
 import type { PaginatedTicketMinimal, TicketMinimal, TicketStatus, TicketType, TicketPriority } from '@/features/tickets/types';
 
@@ -27,6 +28,7 @@ export default function BoardPage() {
   const { data: project }              = useProject(projectId);
   const { data: membersData }          = useProjectMembers(projectId);
   const { mutate: updateTicket }       = useUpdateTicket(projectId);
+  const { canManageTickets }           = useProjectPermissions(projectId);
 
   const [typeFilter, setTypeFilter]         = useState<TicketType | ''>('');
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | ''>('');
@@ -123,6 +125,7 @@ export default function BoardPage() {
                 tickets={filtered.filter(t => t.status === col.id)}
                 projectKey={projectKey}
                 draggingId={draggingId}
+                canManage={canManageTickets}
                 onCardClick={id => router.push(`/app/projects/${projectId}/tickets/${id}`)}
                 onCardDragStart={id => setDraggingId(id)}
                 onDrop={handleDrop}
@@ -133,7 +136,7 @@ export default function BoardPage() {
         </div>
       )}
 
-      {createStatus && (
+      {createStatus && canManageTickets && (
         <TicketFormModal
           projectId={projectId}
           initial={{ status: createStatus }}

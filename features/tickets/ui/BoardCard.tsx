@@ -10,21 +10,23 @@ export function BoardCard({
   ticket,
   projectKey,
   isDragging,
+  canDrag = true,
   onClick,
   onDragStart,
 }: {
   ticket: TicketMinimal;
   projectKey: string;
   isDragging?: boolean;
+  canDrag?: boolean;
   onClick: () => void;
   onDragStart: () => void;
 }) {
   return (
     <div
-      draggable
-      onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; onDragStart(); }}
+      draggable={canDrag}
+      onDragStart={canDrag ? e => { e.dataTransfer.effectAllowed = 'move'; onDragStart(); } : undefined}
       onClick={onClick}
-      className="bg-white rounded-lg border border-[#DFE1E6] p-3 cursor-grab active:cursor-grabbing hover:shadow-sm transition-shadow select-none"
+      className={`bg-white rounded-lg border border-[#DFE1E6] p-3 hover:shadow-sm transition-shadow select-none ${canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
       style={{ opacity: isDragging ? 0.4 : 1 }}
     >
       {ticket.labels.length > 0 && (
