@@ -91,7 +91,7 @@ export function useTeamPermissions(teamId: string): TeamPermissions {
     return { role: null, isLoading: true, ...LOADING_TEAM };
   }
   if (currentUser.global_role === 'super_admin') {
-    return { role: 'owner', isLoading: false, ...ALL_TEAM };
+    return { role: 'owner', isLoading: false, ...teamPerms('owner') };
   }
 
   const me = membersData?.items.find(m => m.user.id === currentUser.id);
@@ -112,7 +112,7 @@ export function useProjectPermissions(projectId: string): ProjectPermissions {
     return { role: null, isLoading: true, ...LOADING_PROJECT };
   }
   if (currentUser!.global_role === 'super_admin') {
-    return { role: 'owner', isLoading: false, ...ALL_PROJECT };
+    return { role: 'owner', isLoading: false, ...projectPerms('owner') };
   }
 
   const projectRole = projMembers?.items.find(m => m.user.id === currentUser!.id)?.role ?? null;
