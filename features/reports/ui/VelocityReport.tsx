@@ -62,7 +62,7 @@ export function VelocityReport({ projectId }: { projectId: string }) {
               <Tooltip
                 contentStyle={{ border: '1px solid #DFE1E6', borderRadius: 6, fontSize: 12 }}
                 cursor={{ fill: '#F4F5F7' }}
-                formatter={(v: number) => [`${v} pts`, 'Completed']}
+                formatter={(v) => [`${v ?? 0} pts`, 'Completed']}
               />
               {avg > 0 && (
                 <ReferenceLine
