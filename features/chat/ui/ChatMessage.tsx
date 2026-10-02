@@ -113,19 +113,23 @@ function renderMarkdown(text: string, isUser: boolean): React.ReactNode[] {
       continue;
     }
 
-    // Numbered list — collect consecutive items
+    // Numbered list — collect consecutive items, preserve original number
     if (/^\d+\.\s/.test(line)) {
-      const items: string[] = [];
+      const items: { num: string; text: string }[] = [];
       while (i < lines.length && /^\d+\.\s/.test(lines[i])) {
-        items.push(lines[i].replace(/^\d+\.\s/, ''));
+        const m = lines[i].match(/^(\d+)\.\s(.*)/);
+        if (m) items.push({ num: m[1], text: m[2] });
         i++;
       }
       nodes.push(
-        <ol key={nodes.length} className="list-decimal pl-4 space-y-0.5">
+        <div key={nodes.length} className="space-y-0.5">
           {items.map((item, idx) => (
-            <li key={idx}>{renderInline(item, isUser)}</li>
+            <div key={idx} className="flex gap-1.5">
+              <span className="shrink-0 font-medium">{item.num}.</span>
+              <span>{renderInline(item.text, isUser)}</span>
+            </div>
           ))}
-        </ol>,
+        </div>,
       );
       continue;
     }

@@ -13,8 +13,18 @@ export function useChatSession(projectId: string) {
   const { mutate: send, isPending } = useSendChatMessage(projectId);
 
   useEffect(() => {
+    setMessages([]);
+    setInput('');
+  }, [projectId]);
+
+  useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isPending]);
+
+  function clearSession() {
+    setMessages([]);
+    setInput('');
+  }
 
   function sendMessage(text: string) {
     if (!text || isPending) return;
@@ -47,5 +57,5 @@ export function useChatSession(projectId: string) {
     sendMessage(text);
   }
 
-  return { messages, input, setInput, submit, sendMessage, isPending, bottomRef, textareaRef };
+  return { messages, input, setInput, submit, sendMessage, isPending, bottomRef, textareaRef, clearSession };
 }

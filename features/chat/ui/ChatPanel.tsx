@@ -1,6 +1,6 @@
 'use client';
 
-import { Bot, X } from 'lucide-react';
+import { Bot, RotateCcw, X } from 'lucide-react';
 import { useChatSession } from '../hooks/useChatSession';
 import { ChatMessageList } from './ChatMessageList';
 import { ChatInput } from './ChatInput';
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export function ChatPanel({ projectId, open, onClose }: Props) {
-  const { messages, input, setInput, submit, sendMessage, isPending, bottomRef, textareaRef } =
+  const { messages, input, setInput, submit, sendMessage, isPending, bottomRef, textareaRef, clearSession } =
     useChatSession(projectId);
 
   return (
@@ -39,12 +39,23 @@ export function ChatPanel({ projectId, open, onClose }: Props) {
             </div>
             <span className="text-[14px] font-semibold text-[#172B4D]">Analytics Assistant</span>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded text-[#6B778C] hover:bg-[#F4F5F7] hover:text-[#172B4D] transition-colors"
-          >
-            <X size={16} />
-          </button>
+          <div className="flex items-center gap-1">
+            {messages.length > 0 && (
+              <button
+                onClick={clearSession}
+                title="New session"
+                className="p-1 rounded text-[#6B778C] hover:bg-[#F4F5F7] hover:text-[#172B4D] transition-colors"
+              >
+                <RotateCcw size={15} />
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="p-1 rounded text-[#6B778C] hover:bg-[#F4F5F7] hover:text-[#172B4D] transition-colors"
+            >
+              <X size={16} />
+            </button>
+          </div>
         </div>
 
         <ChatMessageList messages={messages} isPending={isPending} bottomRef={bottomRef} />
