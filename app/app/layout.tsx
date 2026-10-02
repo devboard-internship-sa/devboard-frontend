@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { Sidebar } from '@/components/app/Sidebar';
 import { Header }  from '@/components/app/Header';
+import { ChatFloatingButton } from '@/features/chat/ui/ChatFloatingButton';
 import type { UserInfo } from '@/features/auth/types';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </main>
       </div>
+      <ChatFloatingButton />
     </div>
   );
 }
